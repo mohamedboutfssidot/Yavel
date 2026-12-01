@@ -1,0 +1,14 @@
+/* polish */
+/* ===== Global polish: backgrounds, buttons, blocks, transitions ===== */
+.lbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}.lbg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55}.lbg i:nth-child(1){width:520px;height:520px;left:-140px;top:6%;background:var(--glow1)}.lbg i:nth-child(2){width:460px;height:460px;right:-120px;top:40%;background:var(--glow2)}.lbg i:nth-child(3){width:560px;height:560px;left:28%;bottom:-220px;background:var(--glow1)}
+.lsec,.lstats,.lend,.lfoot{position:relative;z-index:1}
+.lhero::after{content:'';position:absolute;z-index:-1;inset:-70px calc(50% - 50vw) 0;background-image:radial-gradient(var(--ln) 1px,transparent 1.2px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at 72% 28%,#000 0,transparent 62%);mask-image:radial-gradient(ellipse at 72% 28%,#000 0,transparent 62%);opacity:.9}
+#app{background:radial-gradient(520px 280px at 100% -8%,var(--glow1),transparent 70%),radial-gradient(420px 260px at -12% 38%,var(--glow2),transparent 70%),var(--bg)}
+.btn,.btn2,.chip,.tag{border-radius:999px}.in{border-radius:14px;transition:border-color .2s,box-shadow .25s,background .2s}.in:focus{outline:none;border-color:var(--t1);box-shadow:0 0 0 4px var(--glow1)}
+.btn{position:relative;overflow:hidden;box-shadow:0 12px 26px -14px rgba(0,0,0,.6);background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0))}.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.26) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s cubic-bezier(.22,1,.36,1)}.btn:hover::after{transform:translateX(120%)}.btn2{background:var(--bg);transition:transform .2s,border-color .2s,box-shadow .2s}.btn2:hover{border-color:var(--t1);box-shadow:var(--sh)}
+.card,.hc,.pc,.bt{border-radius:20px}.card,.hc{box-shadow:var(--sh)}.card,.hc,.chip,.btn,.btn2,.lbtn{transition-timing-function:cubic-bezier(.22,1,.36,1)}
+.lcard .lic{background:linear-gradient(135deg,var(--t1),color-mix(in srgb,var(--t1) 70%,var(--ac)))}
+@media(prefers-reduced-motion:no-preference){#v.enter>*{animation:yvIn .5s cubic-bezier(.22,1,.36,1) both}#v.enter>*:nth-child(2){animation-delay:.04s}#v.enter>*:nth-child(3){animation-delay:.08s}#v.enter>*:nth-child(4){animation-delay:.12s}#v.enter>*:nth-child(5){animation-delay:.16s}#v.enter>*:nth-child(6){animation-delay:.2s}#v.enter>*:nth-child(n+7){animation-delay:.24s}
+.lbg i{animation:lbgf 24s ease-in-out infinite alternate}.lbg i:nth-child(2){animation-duration:30s;animation-delay:-9s}.lbg i:nth-child(3){animation-duration:36s;animation-delay:-18s}}
+@keyframes yvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes lbgf{to{transform:translate3d(48px,36px,0) scale(1.15)}}
+

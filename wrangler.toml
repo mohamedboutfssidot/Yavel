@@ -1,0 +1,10 @@
+# Cloudflare Pages project (frontend in dist/cf + backend in functions/).
+# Secrets are NOT stored here: set them in the dashboard (Settings > Variables and Secrets)
+# or with `npx wrangler pages secret put ANTHROPIC_API_KEY --project-name yavel`.
+name = "yavel"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist/cf"
+
+[vars]
+# Comma-separated list of extra origins allowed to call /api (same origin is always allowed)
+ALLOWED_ORIGINS = ""

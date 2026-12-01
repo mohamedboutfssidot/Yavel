@@ -1,0 +1,15 @@
+/* icons-sliders */
+.ic2{flex:none;vertical-align:-3px}.h-ic{display:flex;align-items:center;gap:8px}.h-ic .ic2{color:var(--t2)}
+.li-l{display:flex;align-items:center;gap:8px;color:var(--t1)}.li-l .ic2{color:var(--t2)}
+.fl-note.h-ic{align-items:flex-start}.fl-note .ic2{margin-top:2px}
+.yp-modehint{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.hs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hs::-webkit-scrollbar{display:none}.hs>*{flex:0 0 auto;scroll-snap-align:start}
+.hs .chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.sec-tabs{margin:0 0 8px}
+.cat-card{width:94px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:1px solid var(--ln);border-radius:14px;background:transparent;color:var(--t2);font-size:13px;text-align:center}.cat-card.on{border-color:var(--t1);color:var(--t1);background:var(--s1)}
+.hs-cards>.yp-prod{width:min(270px,76vw)}
+.add-card{width:min(150px,40vw);min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px dashed var(--ln);border-radius:16px;background:transparent;color:var(--t2)}.add-card span:first-child{font-size:28px;line-height:1}
+.bmenu.hs{padding-top:12px}
+select.tin{appearance:auto;width:100%}
+.gal>.a:only-child{width:100%}
+

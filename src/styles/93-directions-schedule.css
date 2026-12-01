@@ -1,0 +1,7 @@
+/* directions-schedule */
+.fl-addr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fl-addr .tin{flex:1 1 220px;margin-top:0}.fl-addr .btn2{width:auto;margin:0;flex:0 0 auto}
+.fl-open{display:flex;flex-direction:column;gap:8px}.fl-open a{display:flex;align-items:center;justify-content:center;text-decoration:none;margin:0}
+.fl-tgrid{grid-template-columns:1fr 1fr}
+.act-it{border-bottom:1px solid var(--ln)}.act-it:last-child{border-bottom:0}.act-it .act-row{border-bottom:0}.act-sub{padding:0 0 14px}
+.wk{margin-top:8px}.wk-r{display:grid;grid-template-columns:auto minmax(70px,110px) 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.wk-r .tin{margin-top:0}.wk-d{color:var(--t1);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+

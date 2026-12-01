@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local development with `npx wrangler pages dev dist/cf`
+ANTHROPIC_API_KEY=
+# optional: override the models (defaults: claude-haiku-5-5 for quick, claude-sonnet-5-5 for default)
+ANTHROPIC_MODEL_QUICK=
+ANTHROPIC_MODEL_DEFAULT=
+# optional: e-mail notifications through Resend
+RESEND_API_KEY=
+MAIL_FROM="Yavel <no-reply@your-domain.com>"
+NOTIFY_TO=you@your-domain.com

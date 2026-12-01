@@ -1,0 +1,12 @@
+/* design-pass */
+/* ===== App design-quality pass: legible, low-distraction polish ===== */
+#v>h1::after,#dp>h1::after,.sp-wrap>h1::after{content:'';display:block;width:36px;height:3px;border-radius:3px;background:var(--ac);margin:10px 0 4px}
+.li:hover{background:var(--s2)}
+.li{transition:background .15s}
+.pc{box-shadow:0 1px 0 rgba(255,255,255,.5) inset}
+:root[data-theme="dark"] .pc{box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+@media(hover:hover) and (pointer:fine){.card:hover,.hc:not(.cl):hover{transform:translateY(-2px);box-shadow:0 16px 32px -18px rgba(0,0,0,.35)}.pc:hover{border-color:var(--t3)}}
+.card,.hc,.pc{transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s,border-color .2s}
+.stats{gap:10px}
+.stats>div{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r2);padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.stats>div>b{font-size:19px;color:var(--t1)}

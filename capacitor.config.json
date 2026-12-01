@@ -1,0 +1,6 @@
+{
+  "appId": "com.yavel.app",
+  "appName": "Yavel",
+  "webDir": "dist/mobile-ma",
+  "server": { "androidScheme": "https" }
+}
