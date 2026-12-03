@@ -2,7 +2,7 @@
 import {D3} from '../core/d3.js';
 import {esc, hs} from '../core/dom.js';
 import {t, tt} from '../core/i18n.js';
-import {GEN, S, st} from '../core/market.js';
+import {GEN, S, st, MK} from '../core/market.js';
 import {R} from '../core/runtime.js';
 import {CITY, LSget, LSset, cn} from '../core/state.js';
 import {C, HL} from '../data/catalog.js';
@@ -62,4 +62,4 @@ export const TPL={friendly:[D3("Welcome to {n}! We love helping you with {c}. {h
  premium:[D3("{n}: a refined {c} experience in {a}. {h} Open {o}.","{n} : une expérience {c} raffinée à {a}. {h} Ouvert {o}.","{n}: تجربة {c} راقية في {a}. {h} مفتوح {o}."),D3("Discover {n}, where {c} is done properly in {a}. {h} Open {o}.","Découvrez {n}, où {c} est fait dans les règles à {a}. {h} Ouvert {o}.","اكتشف {n} حيث تُقدَّم {c} بإتقان في {a}. {h} مفتوح {o}.")]};
 
 export function genDesc(x){const P=st.ps,hl=HL[x.c],h=P.hl.filter(i=>hl[i]).map(i=>tt(hl[i]).replace(/\.$/,'')+'.').join(' ')+(P.kw.trim()?' '+t('as_spec')+': '+P.kw.trim()+'.':''),tp=TPL[P.tone][P.gseed%2],nm=esc(x.n).replace(/&amp;/g,'&').replace(/&quot;/g,'"');
- return tt(tp).replace('{n}',nm).replace('{c}',cn(x.c).toLowerCase()).replace('{a}',x.area?tt(x.area):CITY).replace('{h}',h).replace('{o}',(x.hrs||'@@P8@@')).replace(/\s+/g,' ').replace(' .','.').trim()}
+ return tt(tp).replace('{n}',nm).replace('{c}',cn(x.c).toLowerCase()).replace('{a}',x.area?tt(x.area):CITY).replace('{h}',h).replace('{o}',(x.hrs||MK.defHrs)).replace(/\s+/g,' ').replace(' .','.').trim()}

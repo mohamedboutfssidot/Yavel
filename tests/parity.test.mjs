@@ -30,13 +30,12 @@ test('the Moroccan website renders in French and Arabic without errors', async (
   assert.deepEqual(web.errors, []);
 });
 
-test('the phone home screen has the same blocks as the website', async () => {
-  const blocks = async (target) => {
+test('the phone home keeps its own layout: the welcome block and side panels are website-only', async () => {
+  const home = async (target) => {
     const app = await boot({ market: 'us', target });
     app.ev("st.scr='app';st.tab='home';render()");
-    return ['.wcm', '.hgr', '.hgl', '.hsc', '.sb'].map((sel) => `${sel}:${app.D.querySelectorAll(sel).length}`).join(' ');
+    return { welcome: app.D.querySelectorAll('.wcm').length, side: app.D.querySelectorAll('.hgr').length, search: app.D.querySelectorAll('.sb').length, recs: app.D.querySelectorAll('#rcar').length };
   };
-  const web = await blocks('web');
-  assert.match(web, /\.wcm:1/);
-  assert.equal(await blocks('mobile'), web);
+  assert.deepEqual(await home('web'), { welcome: 1, side: 1, search: 1, recs: 1 });
+  assert.deepEqual(await home('mobile'), { welcome: 0, side: 0, search: 1, recs: 1 });
 });

@@ -64,3 +64,9 @@ export {S as services,GEN as gen,NCUR as ncur,N as notifications,freshAdd,st as 
 
 export const label='Maroc \u00b7 MAD';
 export const strings={"en":{"ui":{"f_near":"Under 2 km","r4s":"Guéliz, Marrakech","km":"km"}},"fr":{"ui":{"f_near":"Moins de 2 km","r4s":"Guéliz, Marrakech","km":"km"}},"ar":{"ui":{"f_near":"أقل من 2 كم","r4s":"جليز، مراكش","km":"كم"}}};
+
+// Market values that the single-file prototype injected at boot (@@Pn@@ markers)
+export const defHrs='07:00 - 23:00';
+export const priceChips=['€','€€','€€€','€€€€'];
+export const demoEmail='mohamed@exemple.com';
+export const devHere='Marrakech', devOther='Casablanca';
