@@ -525,7 +525,14 @@
   "prev": "Précédent",
   "wq": "Yavel est-il limité à certaines villes ?",
   "wa": "Non. Yavel est conçu pour fonctionner dans toutes les villes et tous les pays. L’aperçu que vous voyez ne contient des données d’exemple que pour Marrakech et San Francisco.",
-  "pv_cap": "Aperçu de la page du partenaire"
+  "pv_cap": "Aperçu de la page du partenaire",
+  "loc_far": "Vous êtes hors de la zone de démonstration",
+  "loc_far_s": "Vous êtes à environ {d} de {city}, la zone couverte par cette démo. Les distances affichées sont celles de {city}.",
+  "loc_denied": "Accès à la position refusé",
+  "loc_denied_s": "Autorisez la position pour ce site dans les réglages du navigateur, puis réessayez.",
+  "loc_unavail": "Position indisponible",
+  "loc_unavail_s": "Impossible d’obtenir votre position. Vérifiez que le GPS ou les services de localisation sont activés, puis réessayez.",
+  "loc_retry": "Réessayer"
  },
  "x": {
   "imp_t": "Importer depuis un lien",
