@@ -5,10 +5,10 @@ No database or storage binding is required.
 
 ## 1. Two projects from one repository
 
-| Project | Variable | Result |
+| Project | Build command | Result |
 |---|---|---|
-| `yavel-web` | `YAVEL_MODE=web-us` | Website (San Francisco market) |
-| `yavel-mobile` | `YAVEL_MODE=mobile-us` | Phone app, same content as the website |
+| `yavel-web` | `npm run build:cf:web` | Website (San Francisco market) |
+| `yavel-mobile` | `npm run build:cf:mobile` | Phone app, same content as the website |
 
 Both projects use the same market (`us`), so web and mobile show the same catalogue, prices, notifications and
 texts. Only the layout differs: the website adds the landing page, the side navigation, the global search and the
@@ -18,10 +18,11 @@ the same market on both projects.
 In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, pick the repository, then for each project:
 
 - Framework preset: **None**
-- Build command: `npm run build:cf`
+- Build command: see the table (each project has its own)
 - Build output directory: `dist/cf`
 - Root directory: empty (or `/`)
-- Environment variables (Production and Preview): `YAVEL_MODE` (see table), `NODE_VERSION=22`
+- Environment variables (Production and Preview): `NODE_VERSION=22` only. The build command picks the version, so
+  there is no `YAVEL_MODE` to keep in sync
 
 `functions/` is detected automatically. `public/_routes.json` restricts function invocations to `/api/*`, and
 `public/_headers` adds the security headers and the Content-Security-Policy.

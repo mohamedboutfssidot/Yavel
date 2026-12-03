@@ -21,6 +21,8 @@
     "preview": "vite preview --mode web-us",
     "test": "node --test --test-force-exit tests/*.test.mjs",
     "build:cf": "node scripts/build-cf.mjs",
+    "build:cf:web": "node scripts/build-cf.mjs web-us",
+    "build:cf:mobile": "node scripts/build-cf.mjs mobile-us",
     "dev:cf": "npm run build:cf && npx wrangler pages dev dist/cf",
     "gen:debug": "node scripts/gen-debug.mjs"
   },
