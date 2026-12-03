@@ -25,7 +25,7 @@ const mockClaude = () => {
 test('template + demo fill the builder and publishing creates a service with its rules', async () => {
   const app = await boot({ market: 'ma', target: 'mobile' });
   const { ev, D, click, change, input } = app;
-  ev("st.tab='add';st.add=freshAdd();st.add.mode='form';render()");
+  ev("st.tab='add';st.add=freshAdd();render()");
   assert.equal(D.querySelectorAll('.blk').length, 6);
   assert.ok(D.getElementById('blk-about').classList.contains('open'));
 
@@ -58,7 +58,7 @@ test('template + demo fill the builder and publishing creates a service with its
 test('fixed schedule per day: closed days leave the date list and slots follow the weekday', async () => {
   const app = await boot({ market: 'ma', target: 'mobile' });
   const { ev, D, click } = app;
-  ev("st.tab='add';st.add=freshAdd();st.add.mode='form';st.add.cat='food';render()");
+  ev("st.tab='add';st.add=freshAdd();st.add.cat='food';render()");
   click('[data-tpl="demo"]');
   click('[data-astep="1"]');
   click('[data-afs="mode:fixed"]');
@@ -72,21 +72,27 @@ test('fixed schedule per day: closed days leave the date list and slots follow t
   assert.ok(!days.includes(2));
 });
 
-test('AI assistant (mocked Claude): draft, rewrite, review, publish', async () => {
+test('Add service opens straight on the form: there is no "Draft with AI" option', async () => {
+  for (const [market, target] of [['ma', 'mobile'], ['us', 'web'], ['ma', 'web'], ['us', 'mobile']]) {
+    const app = await boot({ market, target });
+    const { ev, D } = app;
+    ev("st.tab='add';st.add=freshAdd();render()");
+    assert.ok(D.querySelector('[data-astep]'), `${market}-${target}: the form steps are shown at once`);
+    assert.equal(D.querySelector('[data-amodeset]'), null, 'no choice screen');
+    assert.equal(D.querySelector('[data-aigo]'), null, 'no draft button');
+    assert.equal(D.getElementById('a_notes'), null, 'no draft notes field');
+    assert.equal(D.querySelector('.ai-ban'), null, 'no draft banner');
+    assert.doesNotMatch(D.body.textContent, /Draft with AI|Brouillon avec l.IA/i);
+    assert.deepEqual(app.errors, []);
+  }
+});
+
+test('AI assistant (mocked Claude) still rewrites the description and reviews the listing', async () => {
   const { calls, claude } = mockClaude();
   const app = await boot({ market: 'ma', target: 'mobile', claude });
   const { ev, D, click, wait } = app;
   await ev('aiSample()');
-  ev("st.tab='add';st.add=freshAdd();st.add.mode='ai';st.add.notes='Riad familial dans la médina, 6 chambres dès 900 MAD, tél +212 524 00 00 00';render()");
-  click('[data-aigo]');
-  await wait(250);
-  assert.equal(ev('st.add.name'), 'Riad Yasmine');
-  assert.equal(ev('st.add.cat'), 'hotel');
-  assert.equal(ev('st.add.sm'), 'one');
-  assert.equal(ev('itemsOf(st.add).length'), 2);
-  assert.match(calls[0], /never invent/);
-  assert.ok(D.querySelector('.ai-ban'), 'review banner');
-
+  ev("st.tab='add';st.add=freshAdd();st.add.name='Riad Yasmine';st.add.cat='hotel';st.add.desc='Riad dans la médina';render()");
   click('[data-ablko="about"]');
   click('[data-aidesc]');
   await wait(200);
@@ -95,8 +101,7 @@ test('AI assistant (mocked Claude): draft, rewrite, review, publish', async () =
   click('[data-aichk]');
   await wait(200);
   assert.equal(D.querySelectorAll('.pc ul li').length, 2);
-  click('[data-submit]');
-  assert.ok(ev('st.add.done') >= 100);
+  assert.match(calls.join('\n'), /review a local-service listing/);
   assert.deepEqual(app.errors, []);
 });
 
@@ -106,23 +111,13 @@ test('AI refusal (permission declined) is reported without breaking the form', a
   const app = await boot({ market: 'ma', target: 'mobile', claude: { use: async () => bad } });
   const { ev, D, click, wait } = app;
   await ev('aiSample()');
-  ev("st.tab='add';st.add=freshAdd();st.add.mode='ai';st.add.notes='Café avec terrasse, thé 10 MAD, tajine 60 MAD';render()");
-  click('[data-aigo]');
+  ev("st.tab='add';st.add=freshAdd();st.add.name='Café Test';st.add.cat='food';st.add.desc='Café avec terrasse';render()");
+  click('[data-ablko="about"]');
+  click('[data-aidesc]');
   await wait(200);
-  assert.ok(D.getElementById('a_notes'), 'still on the AI screen');
-  assert.ok(D.querySelector('[role="alert"]'));
-});
-
-test('without AI, the basic extraction still builds a draft', async () => {
-  const app = await boot({ market: 'ma', target: 'mobile' });
-  const { ev, D, click, wait } = app;
-  await ev('aiSample()');
-  ev("st.tab='add';st.add=freshAdd();st.add.mode='ai';st.add.notes='Café Test\\nThé à la menthe - 10\\nTajine poulet - 60\\n09:00 - 22:00\\n+212 524 11 22 33\\nhello@cafetest.example';render()");
-  click('[data-aigo]');
-  await wait(2600);
-  assert.equal(ev('st.add.name'), 'Café Test');
-  assert.equal(ev('itemsOf(st.add).length'), 2);
-  assert.ok(D.querySelector('.blk'));
+  assert.ok(D.querySelector('[data-astep]'), 'still on the form');
+  assert.ok(D.querySelector('[role="alert"]'), 'the refusal is reported');
+  assert.deepEqual(app.errors, []);
 });
 
 test('tickets and created listings survive a reload (localStorage, no database)', async () => {
@@ -135,7 +130,7 @@ test('tickets and created listings survive a reload (localStorage, no database)'
   ev("FL.d.n='Test User';FL.d.ph='4155550100'");
   ev("flAct({xf:'next'})");
   // a listing
-  ev("st.detail=null;st.tab='add';st.add=freshAdd();st.add.mode='form';render()");
+  ev("st.detail=null;st.tab='add';st.add=freshAdd();render()");
   click('[data-tpl="demo"]');
   click('[data-astep="2"]');
   click('[data-submit]');
