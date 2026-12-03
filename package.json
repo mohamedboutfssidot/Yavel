@@ -13,7 +13,7 @@
     "dev:web-ma": "vite --mode web-ma",
     "dev:mobile-ma": "vite --mode mobile-ma --port 5174",
     "dev:mobile-us": "vite --mode mobile-us --port 5175",
-    "build": "npm run build:web-us && npm run build:mobile-us",
+    "build": "npm run build:web-us && npm run build:mobile-ma",
     "build:web-us": "vite build --mode web-us",
     "build:web-ma": "vite build --mode web-ma",
     "build:mobile-ma": "vite build --mode mobile-ma",
@@ -21,6 +21,8 @@
     "preview": "vite preview --mode web-us",
     "test": "node --test --test-force-exit tests/*.test.mjs",
     "build:cf": "node scripts/build-cf.mjs",
+    "build:cf:web": "node scripts/build-cf.mjs web-us",
+    "build:cf:mobile": "node scripts/build-cf.mjs mobile-ma",
     "dev:cf": "npm run build:cf && npx wrangler pages dev dist/cf",
     "gen:debug": "node scripts/gen-debug.mjs"
   },

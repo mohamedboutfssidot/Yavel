@@ -33,7 +33,8 @@ Node 20.14 or later (`.nvmrc` pins 20).
 |---|---|
 | `dev`, `dev:web-us`, `dev:web-ma`, `dev:mobile-ma`, `dev:mobile-us` | Vite dev server for one product |
 | `build:web-us`, `build:mobile-ma`, … | Production build into `dist/<mode>` |
-| `build:cf` | Build used by Cloudflare Pages: `YAVEL_MODE=web-us\|mobile-ma node scripts/build-cf.mjs` → `dist/cf` |
+| `build:cf:web` / `build:cf:mobile` | Build commands of the two Cloudflare Pages projects (`web-us` / `mobile-ma`) → `dist/cf` |
+| `build:cf` | Same build, mode taken from the `YAVEL_MODE` variable (default `web-us`) → `dist/cf` |
 | `dev:cf` | Build then run the site **and** the `/api` functions locally with Wrangler |
 | `test` | `node --test` on `tests/*.test.mjs` |
 | `gen:debug` | Regenerates `src/debug.js` (test hook, see docs/ARCHITECTURE.md) |
@@ -66,7 +67,7 @@ Short version (details in [docs/DEPLOY_CLOUDFLARE.md](docs/DEPLOY_CLOUDFLARE.md)
 2. Create **two Pages projects** from the same repo:
    - `yavel-web` → variable `YAVEL_MODE=web-us`
    - `yavel-mobile` → variable `YAVEL_MODE=mobile-ma`
-3. For both: build command `npm run build:cf`, output directory `dist/cf`, `NODE_VERSION=22`.
+3. Build command: `npm run build:cf:web` for the website, `npm run build:cf:mobile` for the phone app. For both: output directory `dist/cf`, `NODE_VERSION=22`. No `YAVEL_MODE` variable is needed.
 4. Optional secrets (Settings → Variables and Secrets): `ANTHROPIC_API_KEY` for the AI assistant, `RESEND_API_KEY` + `MAIL_FROM` + `NOTIFY_TO` for booking and listing e-mails.
 
 Without secrets the app still works: the AI assistant falls back to a basic text extraction and bookings stay simulated.
