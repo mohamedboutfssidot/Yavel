@@ -2,7 +2,7 @@
 import {esc} from '../core/dom.js';
 import {t, tt} from '../core/i18n.js';
 import {CHEV} from '../core/icons.js';
-import {S, st} from '../core/market.js';
+import {S, st, MK} from '../core/market.js';
 import {R} from '../core/runtime.js';
 import {LSget, cn, sv} from '../core/state.js';
 import {C} from '../data/catalog.js';
@@ -45,7 +45,7 @@ export function studioP(){const P=st.studio.pg,Sx=st.studio;
   <div style="margin-top:14px"><label class="m">Category</label><div class="chips wrap" style="padding-top:6px">${C.map(c=>`<button class="chip ${x.c===c.id?'on':''}" data-ecat="${c.id}">${tt(c.n)}</button>`).join('')}</div></div>
   ${rngRow('ed_r','Rating',x.r,1,5,.1,FMT.r)}${rngRow('ed_q','Quality score',x.q,40,100,1,FMT.n)}
   <div class="row" style="gap:10px;margin-top:14px"><div style="flex:1"><label class="m" for="ed_rv">Reviews</label><input class="in" id="ed_rv" type="number" inputmode="numeric" value="${x.rv}"></div><div style="flex:1"><label class="m" for="ed_d">Distance (${t('km')})</label><input class="in" id="ed_d" type="number" step="0.1" value="${x.d}"></div></div>
-  <div style="margin-top:14px"><label class="m">Price range</label><div class="chips" style="padding-top:6px">${['@@P6@@'].map(g=>`<button class="chip ${x.g===g?'on':''}" data-eprice="${g}">${g}</button>`).join('')}</div></div>
+  <div style="margin-top:14px"><label class="m">Price range</label><div class="chips" style="padding-top:6px">${MK.priceChips.map(g=>`<button class="chip ${x.g===g?'on':''}" data-eprice="${g}">${g}</button>`).join('')}</div></div>
   ${sw('o','Open now')}${sw('sp','Sponsored')}${sw('a','Active')}${sw('ex','Illustrative brand')}
   <button class="btn" data-sopen style="margin-top:16px">Preview service page</button><button class="btn2" data-edup>Duplicate</button><button class="btn2" data-edel style="${Sx.confirm===x.id?'border-color:var(--ac);color:var(--ac)':''}">${Sx.confirm===x.id?'Tap again to delete':'Delete'}</button>`}
  if(P==='scenarios'){const sc=SCN(),names=Object.keys(sc);

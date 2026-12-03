@@ -112,10 +112,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.psec){st.ps.sec=d.psec;st.ps.exp=''}
  else if(d.psvc!==undefined){st.ps.svc=+d.psvc;st.ps.exp='';st.ps.gen=''}
  else if(d.prange){st.ps.range=+d.prange;st.ps.exp=''}
- else if(d.pgo!==undefined){const P=st.ps,x=P.svc?sv(P.svc):null;P.pg=d.pgo||null;P.msg='';P.err={};P.gen='';if(d.pgo==='edit'&&x){P.fn=x.n.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');P.fd=(tt(x.t)||'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');P.fh=x.hrs||'@@P21@@';P.fu='https://'+x.u;P.fg=x.g}if(d.pgo==='assist'){P.gseed=0}}
+ else if(d.pgo!==undefined){const P=st.ps,x=P.svc?sv(P.svc):null;P.pg=d.pgo||null;P.msg='';P.err={};P.gen='';if(d.pgo==='edit'&&x){P.fn=x.n.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');P.fd=(tt(x.t)||'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');P.fh=x.hrs||MK.defHrs;P.fu='https://'+x.u;P.fg=x.g}if(d.pgo==='assist'){P.gseed=0}}
  else if(d.pfg){st.ps.fg=d.pfg}
  else if(d.pfsave!==undefined){const P=st.ps,x=sv(P.svc),E={};if(P.fn.trim().length<2)E.name=1;if(P.fd.trim().length<10)E.desc=1;if(!/^https:\/\/[^\s.]+\.[^\s]{2,}$/i.test(P.fu.trim()))E.url=1;P.err=E;
-  if(!Object.keys(E).length){let host=P.fu.trim();try{host=new URL(host).host}catch(e){}const dd=esc(P.fd.trim());x.n=esc(P.fn.trim());x.t=D3(dd,dd,dd);x.hrs=esc(P.fh.trim()||'@@P22@@');x.u=esc(host);x.g=P.fg;P.msg=t('saved')}}
+  if(!Object.keys(E).length){let host=P.fu.trim();try{host=new URL(host).host}catch(e){}const dd=esc(P.fd.trim());x.n=esc(P.fn.trim());x.t=D3(dd,dd,dd);x.hrs=esc(P.fh.trim()||MK.defHrs);x.u=esc(host);x.g=P.fg;P.msg=t('saved')}}
  else if(d.ptone){st.ps.tone=d.ptone;st.ps.gen=''}
  else if(d.phl!==undefined){const P=st.ps,i=+d.phl,k=P.hl.indexOf(i);k>=0?P.hl.splice(k,1):P.hl.length<3&&P.hl.push(i);P.gen=''}
  else if(d.pgen!==undefined){st.ps.gen=''}

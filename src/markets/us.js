@@ -85,3 +85,9 @@ export {S as services,GEN as gen,NCUR as ncur,N as notifications,freshAdd,st as 
 
 export const label='USA \u00b7 $';
 export const strings={"en":{"ui":{"f_near":"Under 2 mi","r4s":"San Francisco, CA","km":"mi"}},"fr":{"ui":{"f_near":"Moins de 2 mi","r4s":"San Francisco, CA","km":"mi"}},"ar":{"ui":{"f_near":"أقل من 2 ميل","r4s":"سان فرانسيسكو، كاليفورنيا","km":"ميل"}}};
+
+// Market values that the single-file prototype injected at boot (@@Pn@@ markers)
+export const defHrs='6:00 AM - 11:00 PM';
+export const priceChips=['$','$$','$$$','$$$$'];
+export const demoEmail='alex.morgan@example.com';
+export const devHere='San Francisco', devOther='New York';
