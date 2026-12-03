@@ -29,3 +29,14 @@ test('the Moroccan website renders in French and Arabic without errors', async (
   }
   assert.deepEqual(web.errors, []);
 });
+
+test('the phone home screen has the same blocks as the website', async () => {
+  const blocks = async (target) => {
+    const app = await boot({ market: 'us', target });
+    app.ev("st.scr='app';st.tab='home';render()");
+    return ['.wcm', '.hgr', '.hgl', '.hsc', '.sb'].map((sel) => `${sel}:${app.D.querySelectorAll(sel).length}`).join(' ');
+  };
+  const web = await blocks('web');
+  assert.match(web, /\.wcm:1/);
+  assert.equal(await blocks('mobile'), web);
+});

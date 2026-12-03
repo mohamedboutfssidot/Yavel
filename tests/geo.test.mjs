@@ -84,3 +84,34 @@ test('US market shows miles', async () => {
   const dMi = ev('S[0].d'), d0 = ev('S[0].d0');
   assert.ok(Math.abs(dMi - d0) < 0.2, `distance stays in miles (${d0} -> ${dMi})`);
 });
+
+test('both targets ask for the real position from the header, and only claim a place once they have one', async () => {
+  for (const target of ['web', 'mobile']) {
+    const app = await boot({ market: 'us', target });
+    const { w, ev, D, click, wait } = app;
+    ev("st.scr='app';st.tab='home';render()");
+    assert.ok(D.querySelector('[data-locon]'), `${target}: header asks to enable location before any position`);
+    fakeGeo(w, at(37.7749, -122.4194));
+    click('[data-locon]');
+    await wait(1800);
+    assert.equal(ev('GEO.status'), 'found', `${target}: position found`);
+    assert.equal(D.querySelector('[data-locon]'), null, `${target}: chip no longer asks once located`);
+    assert.ok(D.querySelector('.tag.lc.on'), `${target}: located chip shown`);
+    assert.deepEqual(app.errors, []);
+  }
+});
+
+test('a far position shows the detected place name when the lookup answers', async () => {
+  const app = await boot({ market: 'us', target: 'mobile' });
+  const { w, ev, D, wait } = app;
+  w.fetch = async () => ({ ok: true, json: async () => ({ city: 'Agadir', country: 'Morocco' }) });
+  fakeGeo(w, at(30.4278, -9.5981));
+  assert.equal(await ev('requestLocation()'), 'far');
+  await ev('lookupPlace()');
+  assert.equal(ev('GEO.place'), 'Agadir, Morocco');
+  ev("st.sw.loc=1;st.scr='app';st.tab='home';render()");
+  await wait(20);
+  assert.match(D.querySelector('.tag.lc.on').textContent, /Agadir/);
+  ev('clearLocation()');
+  assert.equal(ev('GEO.place'), null);
+});

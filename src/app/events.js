@@ -2,7 +2,7 @@
 import {launch, render, showLocOverlay} from './shell.js';
 import {WEB, WEBEN} from '../core/config.js';
 import {D3} from '../core/d3.js';
-import {clearLocation, requestLocation} from '../core/geo.js';
+import {clearLocation, lookupPlace, requestLocation} from '../core/geo.js';
 import {$, esc, tmin} from '../core/dom.js';
 import {t, tt} from '../core/i18n.js';
 import {GEN, MK, S, freshAdd, st} from '../core/market.js';
@@ -67,7 +67,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.pause){const x=sv(+d.pause);x.a=x.a?0:1}
  else if(d.approve){const x=sv(+d.approve);x.pend=0;x.a=1}
  else if(d.reject){const x=sv(+d.reject);x.pend=0;x.a=0;x.rej=1}
- else if(d.locallow!==undefined){st.locState='finding';requestLocation().then(f=>{if(st.scr!=='loc')return;if(f==='found'||f==='far'){st.sw.loc=1;st.locState=f;render();setTimeout(()=>{if(st.scr==='loc'){st.scr='push';render()}},f==='found'?1400:2800)}else{st.sw.loc=0;st.locState=f;render()}})}
+ else if(d.locallow!==undefined){st.locState='finding';requestLocation().then(f=>{if(st.scr!=='loc')return;if(f==='found'||f==='far'){st.sw.loc=1;st.locState=f;lookupPlace().then(()=>{if(st.scr==='loc'||st.scr==='push')render()});render();setTimeout(()=>{if(st.scr==='loc'){st.scr='push';render()}},f==='found'?1400:2800)}else{st.sw.loc=0;st.locState=f;render()}})}
  else if(d.locskip!==undefined){st.sw.loc=0;clearLocation();st.scr='push'}
  else if(d.locclose!==undefined){const o=$('ov');o.className='';o.innerHTML=''}
  else if(d.pushallow!==undefined){st.sw.n_offers=1;st.sw.n_remind=1;st.scr='app';st.tab='home';LSset('yavel-onb','1')}

@@ -20,7 +20,7 @@ export const COVERAGE_KM = 50;
 export const UNIT = MARKET_ID === 'us' ? 0.621371 : 1;
 
 // status: idle | finding | found | far | denied | unavailable
-export const GEO = {status: 'idle', pos: null, km: null, sim: false, n: 0};
+export const GEO = {status: 'idle', pos: null, km: null, sim: false, n: 0, place: null};
 
 const rad = x => (x * Math.PI) / 180;
 const deg = x => (x * 180) / Math.PI;
@@ -87,6 +87,7 @@ function settle(pos, sim) {
 // Asks for the real position. Resolves with the final status (never rejects).
 export function requestLocation() {
   GEO.status = 'finding';
+  GEO.place = null;
   const sim = simPos();
   return new Promise(resolve => {
     if (sim) return resolve(settle(sim, true));
@@ -106,4 +107,19 @@ export function clearLocation() {
   GEO.pos = null;
   GEO.km = null;
   GEO.sim = false;
+  GEO.place = null;
+}
+
+// Readable place name ("Agadir, Morocco") for the detected position. Only coordinates rounded to ~1 km are
+// sent, to our own /api/geo (OpenStreetMap Nominatim behind it). Never throws; the UI falls back silently.
+export function lookupPlace() {
+  const p = GEO.pos;
+  if (!p || typeof fetch !== 'function') return Promise.resolve(null);
+  return fetch(`/api/geo?lat=${p.lat.toFixed(2)}&lng=${p.lng.toFixed(2)}`)
+    .then(r => (r.ok ? r.json() : null))
+    .then(j => {
+      if (j && j.city && GEO.pos === p) GEO.place = j.country ? `${j.city}, ${j.country}` : j.city;
+      return GEO.place;
+    })
+    .catch(() => null);
 }
