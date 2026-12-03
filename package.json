@@ -13,7 +13,7 @@
     "dev:web-ma": "vite --mode web-ma",
     "dev:mobile-ma": "vite --mode mobile-ma --port 5174",
     "dev:mobile-us": "vite --mode mobile-us --port 5175",
-    "build": "npm run build:web-us && npm run build:mobile-ma",
+    "build": "npm run build:web-us && npm run build:mobile-us",
     "build:web-us": "vite build --mode web-us",
     "build:web-ma": "vite build --mode web-ma",
     "build:mobile-ma": "vite build --mode mobile-ma",

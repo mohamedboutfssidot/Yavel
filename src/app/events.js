@@ -2,6 +2,7 @@
 import {launch, render, showLocOverlay} from './shell.js';
 import {WEB, WEBEN} from '../core/config.js';
 import {D3} from '../core/d3.js';
+import {clearLocation, lookupPlace, requestLocation} from '../core/geo.js';
 import {$, esc, tmin} from '../core/dom.js';
 import {t, tt} from '../core/i18n.js';
 import {GEN, MK, S, freshAdd, st} from '../core/market.js';
@@ -31,7 +32,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.theme){st.theme=d.theme;applyTheme()}
  else if(d.mode!==undefined)st.mode=st.mode==='login'?'reg':'login';
  else if(d.sp!==undefined){st.sp=d.sp||null;st.ok={};st.faq=-1;st.pw={cur:'',new:'',conf:''};st.detail=null;st.admin=false}
- else if(d.sw){st.sw[d.sw]=st.sw[d.sw]?0:1}
+ else if(d.sw){if(d.sw==='loc'){if(st.sw.loc){st.sw.loc=0;clearLocation()}else{showLocOverlay();return}}else st.sw[d.sw]=st.sw[d.sw]?0:1}
  else if(d.saveprof!==undefined){st.ok.profile=1}
  else if(d.savepw!==undefined){const w=st.pw;if(w.cur&&w.new.length>=8&&w.new===w.conf){st.ok.pwd=1;st.pw={cur:'',new:'',conf:''}}else st.ok.pwd=-1}
  else if(d.outothers!==undefined){st.dev=['this']}
@@ -66,8 +67,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.pause){const x=sv(+d.pause);x.a=x.a?0:1}
  else if(d.approve){const x=sv(+d.approve);x.pend=0;x.a=1}
  else if(d.reject){const x=sv(+d.reject);x.pend=0;x.a=0;x.rej=1}
- else if(d.locallow!==undefined){st.sw.loc=1;st.locState='finding';setTimeout(()=>{if(st.scr==='loc'){st.locState='found';render()}},1700);setTimeout(()=>{if(st.scr==='loc'){st.scr='push';render()}},2700)}
- else if(d.locskip!==undefined){st.sw.loc=0;st.scr='push'}
+ else if(d.locallow!==undefined){st.locState='finding';requestLocation().then(f=>{if(st.scr!=='loc')return;if(f==='found'||f==='far'){st.sw.loc=1;st.locState=f;lookupPlace().then(()=>{if(st.scr==='loc'||st.scr==='push')render()});render();setTimeout(()=>{if(st.scr==='loc'){st.scr='push';render()}},f==='found'?1400:2800)}else{st.sw.loc=0;st.locState=f;render()}})}
+ else if(d.locskip!==undefined){st.sw.loc=0;clearLocation();st.scr='push'}
+ else if(d.locclose!==undefined){const o=$('ov');o.className='';o.innerHTML=''}
  else if(d.pushallow!==undefined){st.sw.n_offers=1;st.sw.n_remind=1;st.scr='app';st.tab='home';LSset('yavel-onb','1')}
  else if(d.pushskip!==undefined){st.sw.n_offers=0;st.sw.n_remind=0;st.scr='app';st.tab='home';LSset('yavel-onb','1')}
  else if(d.locon!==undefined){showLocOverlay();return}

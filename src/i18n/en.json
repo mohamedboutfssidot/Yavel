@@ -525,7 +525,14 @@
   "prev": "Previous",
   "wq": "Is Yavel limited to some cities?",
   "wa": "No. Yavel is designed to work in any city and any country. The preview you see only has sample data for Marrakech and San Francisco.",
-  "pv_cap": "Preview of the partner’s page"
+  "pv_cap": "Preview of the partner’s page",
+  "loc_far": "You are outside the demo area",
+  "loc_far_s": "You are about {d} from {city}, the area covered by this demo. Distances shown are those of {city}.",
+  "loc_denied": "Location access denied",
+  "loc_denied_s": "Allow location for this site in your browser settings, then try again.",
+  "loc_unavail": "Location unavailable",
+  "loc_unavail_s": "We could not get your position. Check that GPS or location services are on, then try again.",
+  "loc_retry": "Try again"
  },
  "x": {
   "imp_t": "Import from a link",

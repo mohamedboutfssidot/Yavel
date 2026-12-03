@@ -1,6 +1,7 @@
 import test, { beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestGet as health } from '../functions/api/health.js';
+import { onRequestGet as geo } from '../functions/api/geo.js';
 import { onRequestPost as ai, extractJson } from '../functions/api/ai.js';
 import { onRequestPost as booking } from '../functions/api/booking.js';
 import { onRequestPost as listings } from '../functions/api/listings.js';
@@ -119,4 +120,17 @@ test('listings: moderation e-mail with the listing attached, size and rate limit
   let last;
   for (let i = 0; i < 6; i++) last = await run(listings, post('/api/listings', listing), env);
   assert.equal(last.status, 429);
+});
+
+test('geo: validates the position, rounds it, and returns a place name', async () => {
+  const get = (qs) => new Request(`https://yavel.example/api/geo${qs}`);
+  assert.equal((await run(geo, get('?lat=abc&lng=1'))).status, 400);
+  assert.equal((await run(geo, get('?lat=95&lng=1'))).status, 400);
+  assert.equal((await run(geo, get(''))).status, 400);
+  mockFetch(() => new Response(JSON.stringify({ address: { city: 'Agadir', state: 'Souss-Massa', country: 'Morocco' } }), { status: 200 }));
+  const ok = await run(geo, get('?lat=30.4278&lng=-9.5981'));
+  assert.deepEqual(ok.body, { city: 'Agadir', region: 'Souss-Massa', country: 'Morocco' });
+  assert.match(outgoing[0].url, /lat=30\.43&lon=-9\.60/, 'coordinates are rounded before leaving');
+  mockFetch(() => new Response('x', { status: 500 }));
+  assert.equal((await run(geo, get('?lat=1&lng=1'))).status, 502);
 });

@@ -7,14 +7,20 @@ No database or storage binding is required.
 
 | Project | Variable | Result |
 |---|---|---|
-| `yavel-web` | `YAVEL_MODE=web-us` | Website for San Francisco |
-| `yavel-mobile` | `YAVEL_MODE=mobile-ma` | Phone app for Guéliz |
+| `yavel-web` | `YAVEL_MODE=web-us` | Website (San Francisco market) |
+| `yavel-mobile` | `YAVEL_MODE=mobile-us` | Phone app, same content as the website |
+
+Both projects use the same market (`us`), so web and mobile show the same catalogue, prices, notifications and
+texts. Only the layout differs: the website adds the landing page, the side navigation, the global search and the
+split view on wide screens. Use `web-ma` / `mobile-ma` for the Marrakech market (MAD, FR / EN / AR) instead, always
+the same market on both projects.
 
 In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, pick the repository, then for each project:
 
 - Framework preset: **None**
 - Build command: `npm run build:cf`
 - Build output directory: `dist/cf`
+- Root directory: empty (or `/`)
 - Environment variables (Production and Preview): `YAVEL_MODE` (see table), `NODE_VERSION=22`
 
 `functions/` is detected automatically. `public/_routes.json` restricts function invocations to `/api/*`, and
