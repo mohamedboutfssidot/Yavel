@@ -5,23 +5,28 @@ No database or storage binding is required.
 
 ## 1. Two projects from one repository
 
-| Project | Variable | Result |
+| Project | Build command | Result |
 |---|---|---|
-| `yavel-web` | `YAVEL_MODE=web-us` | Website (San Francisco market) |
-| `yavel-mobile` | `YAVEL_MODE=mobile-us` | Phone app, same content as the website |
+| `yavel-web` | `npm run build:cf:web` | Website, American content (San Francisco, USD, English) |
+| `yavel-mobile` | `npm run build:cf:mobile` | Phone app, Moroccan content (Guéliz, MAD, FR / EN / AR) |
 
-Both projects use the same market (`us`), so web and mobile show the same catalogue, prices, notifications and
-texts. Only the layout differs: the website adds the landing page, the side navigation, the global search and the
-split view on wide screens. Use `web-ma` / `mobile-ma` for the Marrakech market (MAD, FR / EN / AR) instead, always
-the same market on both projects.
+Two independent choices are made at build time:
+
+- **Market (content)**: `src/markets/us.js` and `src/markets/ma.js` hold everything that differs by country (city,
+  currency, demo services, notifications, plans, texts). The two files are separate and never mixed.
+- **Target (layout)**: `web` adds the landing page, side navigation, global search and split view; `mobile` is the
+  phone shell. Same screens and logic.
+
+Any combination exists (`web-us`, `web-ma`, `mobile-us`, `mobile-ma`); the project's build command picks one.
 
 In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, pick the repository, then for each project:
 
 - Framework preset: **None**
-- Build command: `npm run build:cf`
+- Build command: see the table (each project has its own)
 - Build output directory: `dist/cf`
 - Root directory: empty (or `/`)
-- Environment variables (Production and Preview): `YAVEL_MODE` (see table), `NODE_VERSION=22`
+- Environment variables (Production and Preview): `NODE_VERSION=22` only. The build command picks the version, so
+  there is no `YAVEL_MODE` to keep in sync
 
 `functions/` is detected automatically. `public/_routes.json` restricts function invocations to `/api/*`, and
 `public/_headers` adds the security headers and the Content-Security-Policy.
