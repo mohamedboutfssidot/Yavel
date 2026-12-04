@@ -756,7 +756,7 @@
   "ai_ng": "Permission was declined. You can fill the form yourself.",
   "ai_rl": "Too many requests. Try again in a minute.",
   "ai_ab": "Stopped.",
-  "ai_fail": "The AI could not produce a draft. Try again or fill the form.",
+  "ai_fail": "The AI could not complete this request. Try again in a moment.",
   "ai_desc": "Rewrite with AI",
   "ai_chk": "Check my listing with AI",
   "ai_tips": "Suggestions",

@@ -756,7 +756,7 @@
   "ai_ng": "L’autorisation a été refusée. Vous pouvez remplir le formulaire vous-même.",
   "ai_rl": "Trop de demandes. Réessayez dans une minute.",
   "ai_ab": "Arrêté.",
-  "ai_fail": "L’IA n’a pas pu produire de brouillon. Réessayez ou remplissez le formulaire.",
+  "ai_fail": "L’IA n’a pas pu traiter cette demande. Réessayez dans un instant.",
   "ai_desc": "Réécrire avec l’IA",
   "ai_chk": "Vérifier ma fiche avec l’IA",
   "ai_tips": "Suggestions",
