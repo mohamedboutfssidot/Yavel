@@ -26,7 +26,7 @@ import {planDays} from '../features/sponsor.js';
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,keep=$('v').scrollTop;
  if(d.go){const g=(WEB&&d.go==='login')?'landing':d.go;if(g==='landing')LSset('yavel-session','');st.scr=g;st.detail=null;st.admin=false;if(g==='app')st.tab='home';if(g==='loc')st.locState='ask'}
- else if(d.next!==undefined){st.ob<2?st.ob++:st.scr='login'}
+ else if(d.next!==undefined){st.ob<2?st.ob++:st.scr='login'} else if(d.obgo!==undefined){const n=+d.obgo;if(n>=0&&n<=2)st.ob=n}
  else if(d.lang){if(WEBEN)return;st.lang=d.lang;applyLang()}
  else if(d.themetoggle!==undefined){st.theme=st.theme==='dark'?'light':'dark';applyTheme()}
  else if(d.theme){st.theme=d.theme;applyTheme()}
