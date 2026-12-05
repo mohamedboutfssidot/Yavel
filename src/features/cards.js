@@ -1,5 +1,6 @@
 // features/cards.js — extracted from the single-file prototype. See docs/ARCHITECTURE.md
 import {WEB} from '../core/config.js';
+import {CHEV, ic} from '../core/icons.js';
 import {t} from '../core/i18n.js';
 import {S, st} from '../core/market.js';
 import {cat, cn} from '../core/state.js';
@@ -20,9 +21,14 @@ export const rate=s=>s.rv?`${stars(s.r)} <b style="color:var(--t1)">${s.r}</b> (
 
 export const meta=s=>`${cn(s.c)}${st.sw.loc?`, ${s.d} ${t('km')}`:''}`;
 
-export function card(x){const s=x.s;return `<button class="card${WEB&&SPLIT()&&st.detail===s.id?' sel':''}" data-open="${s.id}"><div class="a">${thumbOf(s)}${mono(s)}</div><div class="cb"><b>${s.n}</b><span class="m">${rate(s)}</span><span class="m">${meta(s)}</span>${s.sp||x.tq||s.ex?`<span>${s.sp?`<span class="tag">${t('sponsored')}</span> `:''}${x.tq?`<span class="tag">${t('topq')}</span> `:''}${s.ex?`<span class="tag">${t('illus')}</span>`:''}</span>`:''}</div></button>`}
+export function card(x,i=0){const s=x.s;return `<button class="card${WEB&&SPLIT()&&st.detail===s.id?' sel':''}" style="--i:${Math.min(i,10)}" data-open="${s.id}"><div class="a">${thumbOf(s)}${mono(s)}</div><div class="cb"><b>${s.n}</b><span class="m">${rate(s)}</span><span class="m">${meta(s)}</span>${s.sp||x.tq||s.ex?`<span>${s.sp?`<span class="tag">${t('sponsored')}</span> `:''}${x.tq?`<span class="tag">${t('topq')}</span> `:''}${s.ex?`<span class="tag">${t('illus')}</span>`:''}</span>`:''}</div></button>`}
 
-export const list=(l,e)=>l.length?`<div class="cgrid">${l.map(card).join('')}</div>`:`<div class="empty">${e}</div>`;
+export const list=(l,e,icon)=>l.length?`<div class="cgrid">${l.map((x,i)=>card(x,i)).join('')}</div>`:`<div class="empty">${icon?`<span class="ic">${ic(icon,24)}</span>`:''}${e}</div>`;
+
+// Section header shared by Home and Favorites: title, optional subtitle, optional "See all" pill with its count.
+export const secHead=(h,sub,link)=>`<div class="sec-h"><div class="sec-t"><h2>${h}</h2>${sub?`<p class="m">${sub}</p>`:''}</div>${link||''}</div>`;
+
+export const seeAll=(tab,n)=>`<button class="sec-all" data-tab="${tab}">${t('see_all')}<b>${n}</b>${CHEV}</button>`;
 
 export function art(id,v=0){const Y=window.YIMG||{},r=v<0?1:v%3,im=r===1?(Y.cat&&Y.cat[id]):r===2?((Y.gal&&Y.gal[id])||(Y.svc&&Y.svc[id])||(Y.cat&&Y.cat[id])):((Y.svc&&Y.svc[id])||(Y.cat&&Y.cat[id]));return im?`<img class="ph" alt="" loading="lazy" decoding="async" src="${im}">`:artOld(id,v<0?0:v)}
 

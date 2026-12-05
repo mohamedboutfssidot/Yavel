@@ -1,0 +1,70 @@
+/* 96: Home and Favorites (phone + web).
+   Cards lift and their photo zooms slightly on hover, blocks enter one after the other, section headers share one
+   layout, filters are single scrollable rows with count badges. Motion is opt-in (prefers-reduced-motion). */
+
+/* ---------- section headers ---------- */
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:24px 0 10px}
+.sec-t{min-width:0}
+.sec-t h2{margin:0}
+.sec-t .m{margin:3px 0 0}
+.sec-all{flex:none;display:inline-flex;align-items:center;gap:6px;padding-block:5px;padding-inline:12px 6px;border:1px solid var(--ln);border-radius:999px;background:var(--s1);color:var(--t2);font-size:13px;font-weight:500;transition:border-color .2s,background .2s,transform .15s}
+.sec-all:hover{border-color:var(--t3)}
+.sec-all:active{transform:scale(.97)}
+.sec-all b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--s2);color:var(--t1);font:600 12px var(--fb);font-variant-numeric:tabular-nums}
+.sec-all .chev{width:12px;height:12px;transition:transform .25s}
+.sec-all:hover .chev{transform:translateX(2px)}
+[dir="rtl"] .sec-all:hover .chev{transform:scaleX(-1) translateX(2px)}
+
+/* ---------- cards ---------- */
+.card,.hc{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,border-color .2s}
+.card .a,.hc .a{position:relative;overflow:hidden}
+.card .a .ph,.hc .a .ph{transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.card:active,.hc:active{transform:scale(.985)}
+@media(hover:hover){
+  .card:hover,.hc:hover{transform:translateY(-3px);box-shadow:0 16px 32px -16px rgba(0,0,0,.3)}
+  .card:hover .a .ph,.hc:hover .a .ph{transform:scale(1.07)}
+}
+.rcar,.fmu{padding-top:8px}
+.sb{transition:border-color .2s,box-shadow .28s,transform .2s}
+.sb:hover{box-shadow:0 10px 24px -14px rgba(0,0,0,.35)}
+.sb:active{transform:scale(.99)}
+.empty .ic{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:var(--s1);border:1px solid var(--ln);color:var(--t1)}
+
+/* ---------- favorites ---------- */
+.pg-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pg-badge{flex:none;display:inline-flex;align-items:center;gap:7px;margin-top:4px;padding:7px 13px;border:1px solid var(--ln);border-radius:999px;background:var(--s1);color:var(--ac)}
+.pg-badge b{color:var(--t1);font:600 13px var(--fb);font-variant-numeric:tabular-nums}
+.fq{position:relative;display:block;margin-top:14px}
+.fq svg{position:absolute;inset-inline-start:15px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--t3);pointer-events:none}
+.fq .in{padding-inline-start:44px;transition:border-color .2s,box-shadow .25s}
+.fq .in:focus{outline:none;border-color:var(--t1);box-shadow:0 0 0 3px color-mix(in srgb,var(--t1) 12%,transparent)}
+.fbar{margin-bottom:2px}
+.fseg{display:inline-flex;gap:2px;padding:4px;border:1px solid var(--ln);border-radius:999px;background:var(--s1)}
+.fseg button{padding:7px 15px;border-radius:999px;color:var(--t2);font-size:13px;font-weight:500;transition:background .28s,color .28s}
+.fseg button:not(.on):hover{color:var(--t1)}
+.fseg button.on{background:var(--t1);color:var(--bg)}
+.hc.hcs{width:172px}
+.hc.hcs .a{height:96px}
+.hc.hcs .rk{position:absolute;inset-block-start:8px;inset-inline-start:8px;z-index:2;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--bg);color:var(--t1);font:700 12px var(--fh);box-shadow:var(--sh)}
+.hc.hcs .cb b{font-size:14px}
+.hc.hcs .m{display:flex;align-items:center;gap:5px}
+.hc.hcs .m svg{flex:none;color:var(--ac)}
+
+/* ---------- web side panels ---------- */
+.hsc,.wcm{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.hsr{transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .2s}
+@media(hover:hover){.hsr:hover{transform:translateX(3px)}[dir="rtl"] .hsr:hover{transform:translateX(-3px)}}
+
+/* ---------- motion ---------- */
+@media(prefers-reduced-motion:no-preference){
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes secIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  main.enter .hs>.hc,main.enter .cgrid>.card{animation:cardIn .55s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*55ms + 90ms)}
+  main.enter .sec-h,main.enter .pg-h,main.enter .fq,main.enter .fbar,main.enter .nfbar{animation:secIn .5s cubic-bezier(.22,1,.36,1) both}
+  main.enter .hsc:nth-child(1){animation:cardIn .6s cubic-bezier(.22,1,.36,1) .12s both}
+  main.enter .hsc:nth-child(2){animation:cardIn .6s cubic-bezier(.22,1,.36,1) .2s both}
+  main.enter .hsc:nth-child(3){animation:cardIn .6s cubic-bezier(.22,1,.36,1) .28s both}
+  /* results re-appear one after the other every time a filter, sort or search changes them */
+  #fres .cgrid>.card{animation:cardIn .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*35ms)}
+  #fres .empty{animation:secIn .45s cubic-bezier(.22,1,.36,1) both}
+}
