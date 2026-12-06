@@ -2,7 +2,7 @@
 import {launch, render, showLocOverlay} from './shell.js';
 import {WEB, WEBEN} from '../core/config.js';
 import {D3} from '../core/d3.js';
-import {clearLocation, lookupPlace, requestLocation} from '../core/geo.js';
+import {GEO, clearLocation, lookupPlace, requestLocation} from '../core/geo.js';
 import {$, esc, tmin} from '../core/dom.js';
 import {t, tt} from '../core/i18n.js';
 import {GEN, MK, S, freshAdd, st} from '../core/market.js';
@@ -32,7 +32,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.theme){st.theme=d.theme;applyTheme()}
  else if(d.mode!==undefined)st.mode=st.mode==='login'?'reg':'login';
  else if(d.sp!==undefined){st.sp=d.sp||null;st.ok={};st.faq=-1;st.pw={cur:'',new:'',conf:''};st.detail=null;st.admin=false}
- else if(d.sw){if(d.sw==='loc'){if(st.sw.loc){st.sw.loc=0;clearLocation()}else{showLocOverlay();return}}else st.sw[d.sw]=st.sw[d.sw]?0:1}
+ else if(d.sw){if(d.sw==='loc'){if(st.sw.loc&&(GEO.status==='found'||GEO.status==='far')){st.sw.loc=0;clearLocation()}else{showLocOverlay();return}}else st.sw[d.sw]=st.sw[d.sw]?0:1}
  else if(d.saveprof!==undefined){st.ok.profile=1}
  else if(d.savepw!==undefined){const w=st.pw;if(w.cur&&w.new.length>=8&&w.new===w.conf){st.ok.pwd=1;st.pw={cur:'',new:'',conf:''}}else st.ok.pwd=-1}
  else if(d.outothers!==undefined){st.dev=['this']}
@@ -134,6 +134,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.lmenu!==undefined){const h=$('lnav');if(h)h.classList.toggle('open');return}  else if(d.lgo){const hh=$('lnav');if(hh)hh.classList.remove('open');const el=document.getElementById('sec-'+d.lgo);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});return}
  else if(d.lauth){st.scr='auth';st.auth={mode:d.lauth,err:{},name:'',email:'',pwd:'',msg:'',show:0}}
  else if(d.lapp!==undefined){const em=sess(),us=USERS();if(em&&us[em]){st.user.name=us[em].n;st.user.type=us[em].ty||'pro';st.user.email=em;st.user.user=em.split('@')[0]}enterAfterAuth()}
+ else if(d.lq!==undefined){LSset('yavel-session','guest');st.scr='app';st.tab='search';st.q=d.lq;st.detail=null}
  else if(d.ldemo!==undefined||d.asocial!==undefined){LSset('yavel-session','guest');enterAfterAuth()}
  else if(d.lback!==undefined){st.scr='landing'}
  else if(d.amode){st.auth.mode=d.amode;st.auth.err={};st.auth.msg=''}

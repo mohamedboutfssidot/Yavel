@@ -1,11 +1,11 @@
 // features/search.js — extracted from the single-file prototype. See docs/ARCHITECTURE.md
 import {$, esc} from '../core/dom.js';
 import {t, tt} from '../core/i18n.js';
-import {SRCH, ic} from '../core/icons.js';
+import {CHEV, SRCH, ic, ic2} from '../core/icons.js';
 import {st} from '../core/market.js';
 import {act, cat} from '../core/state.js';
 import {C, PQ} from '../data/catalog.js';
-import {art, list} from './cards.js';
+import {art, list, secHead} from './cards.js';
 import {rank} from './ranking.js';
 
 export function search(){const F=[['o','f_open'],['n','f_near'],['t','f_top']];
@@ -20,8 +20,12 @@ export function res(){const q=st.q.trim();if(!q&&!st.fl.o&&!st.fl.n&&!st.fl.t){$
 export const CI={transport:'car',food:'restaurant',hotel:'bed',travel:'airplane',fuel:'water',health:'medkit',shopping:'bag-handle',beauty:'flower',fun:'film',home:'hammer'};
 
 export function cats(){
- if(st.cc){const c=cat(st.cc),l=rank('',st.cc,1).sort((a,b)=>b.s.sp-a.s.sp),F=[['o','f_open'],['n','f_near'],['t','f_top']];
-  return `<button class="m" data-cc="" style="padding:4px 0">${t('back')}</button><div class="bt w" style="margin-top:10px;height:132px;pointer-events:none"><div class="a">${art(c.id,-1)}</div><span class="bi">${ic(CI[c.id]+'-outline',22)}</span><span class="bn"><b>${tt(c.n)}</b><span>${act().filter(s=>s.c===c.id).length} ${t('active')}</span></span></div><div class="chips">${F.map(f=>`<button class="chip ${st.fl[f[0]]?'on':''}" data-fl="${f[0]}">${t(f[1])}</button>`).join('')}</div><div style="margin-top:10px">${list(l,t('no_active'))}</div>`}
- return `<h1>${t('cats_t')}</h1><p class="m">${C.length} ${t('cats_n')}, ${act().length} ${t('services')}</p>
- <div class="bento">${C.map((c,i)=>`<button class="bt ${i%3===0?'w':''}" data-cc="${c.id}"><div class="a">${art(c.id,-1)}</div><span class="bi">${ic(CI[c.id]+'-outline',20)}</span><span class="bn"><b>${tt(c.n)}</b><span>${act().filter(s=>s.c===c.id).length} ${t('services')}</span></span></button>`).join('')}<div class="bt w soon"><span class="bn"><b>${t('payment')}</b><span>${t('soon')}</span></span></div></div>
- <h2>${t('popular')}</h2><div class="chips wrap">${PQ.map(q=>`<button class="chip" data-pq="${q[1]}">${tt(q[2])}</button>`).join('')}</div>`}
+  if(st.cc){const c=cat(st.cc),l=rank('',st.cc,1).sort((a,b)=>b.s.sp-a.s.sp),F=[['o','f_open','time-outline'],['n','f_near','location-outline'],['t','f_top','trending-up-outline']],n=act().filter(s=>s.c===c.id).length;
+   return `<button class="ctg-back" data-cc="">${CHEV}${t('back')}</button><div class="bt w ctg-hero" style="pointer-events:none"><div class="a">${art(c.id,-1)}</div><span class="bi">${ic(CI[c.id]+'-outline',24)}</span><span class="bn"><b>${tt(c.n)}</b><span>${n} ${t('active')}</span></span></div>
+   <div class="nfbar ctg-f" role="group" aria-label="${tt(c.n)}">${F.map(f=>`<button class="nfc ico${st.fl[f[0]]?' on':''}" aria-pressed="${!!st.fl[f[0]]}" data-fl="${f[0]}">${ic(f[2],15)}<span>${t(f[1])}</span></button>`).join('')}</div>
+   <p class="m ctg-count">${l.length} ${l.length===1?t('result'):t('results')}</p><div class="ctg-list">${list(l,t('no_active'),'search-outline')}</div>
+   <h3 class="sh3 ctg-oh">${ic('grid-outline',16)}${t('cc_other')}</h3><div class="nfbar ctg-o">${C.filter(x=>x.id!==c.id).map(x=>`<button class="nfc ico" data-cc="${x.id}">${ic(CI[x.id]+'-outline',15)}<span>${tt(x.n)}</span></button>`).join('')}</div>`}
+  const cnt=Object.fromEntries(C.map(c=>[c.id,act().filter(s=>s.c===c.id).length]));
+  return `<div class="pg-h"><div><h1>${t('cats_t')}</h1><p class="m">${C.length} ${t('cats_n')}, ${act().length} ${t('services')}</p></div><button class="pg-badge ctg-find" data-search aria-label="${t('search_ph')}">${SRCH}<b>${t('search_ph')}</b></button></div>
+  <div class="bento ctg-bento">${C.map((c,i)=>`<button class="bt ${i%3===0?'w':''}" style="--i:${Math.min(i,10)}" data-cc="${c.id}"><div class="a">${art(c.id,-1)}</div><span class="bi">${ic(CI[c.id]+'-outline',20)}</span><span class="ctg-n">${cnt[c.id]}</span><span class="bn"><b>${tt(c.n)}</b><span>${cnt[c.id]} ${t('services')}</span></span></button>`).join('')}<div class="bt w soon" style="--i:${Math.min(C.length,10)}"><span class="ctg-soon">${ic2('credit-card',22)}</span><span class="bn"><b>${t('payment')}</b><span>${t('soon')}</span></span></div></div>
+  ${secHead(t('popular'))}<div class="chips wrap">${PQ.map(q=>`<button class="chip" data-pq="${q[1]}">${tt(q[2])}</button>`).join('')}</div>`}
