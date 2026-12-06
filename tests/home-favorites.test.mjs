@@ -11,15 +11,20 @@ for (const [market, target] of [['ma', 'mobile'], ['us', 'web']]) {
     const { ev, D } = app;
     ev("st.scr='app';st.tab='home';render()");
     const heads = [...D.querySelectorAll('.sec-h')];
-    assert.equal(heads.length, 2, 'Recommended + Favorites');
+    assert.equal(heads.length, target === 'web' ? 3 : 2, target === 'web' ? 'Recommended + Near you + Favorites' : 'Recommended + Favorites');
     for (const h of heads) assert.ok(h.querySelector('h2') && h.querySelector('.m') && h.querySelector('.sec-all b'));
     assert.equal(D.querySelector('.sec-all[data-tab="rec"] b').textContent, String(ev('recList().length')));
     assert.equal(D.querySelector('.sec-all[data-tab="fav"] b').textContent, String(ev('st.favs.size')));
     const hc = [...D.querySelectorAll('#rcar .hc')];
     assert.ok(hc.length >= 3);
     assert.deepEqual(hc.slice(0, 10).map(idx), Array.from({ length: 10 }, (_, i) => String(i)), 'each carousel card has its own delay index (the loop clones repeat them)');
-    const cards = [...D.querySelectorAll('.cgrid .card')];
-    assert.ok(cards.length > 0 && cards.every((c, i) => idx(c) === String(Math.min(i, 10))));
+    const grids = [...D.querySelectorAll('.cgrid')];
+    assert.ok(grids.length >= 1);
+    for (const g of grids) {
+      const cards = [...g.querySelectorAll('.card')];
+      assert.ok(cards.length > 0 && cards.every((c, i) => idx(c) === String(Math.min(i, 10))), 'each list restarts its own stagger');
+    }
+    if (target === 'web') assert.equal(D.querySelectorAll('.cgrid').length >= 2, true, 'Near you + Favorites');
     // the layout difference between the phone and the website is kept
     assert.equal(D.querySelectorAll('.wcm').length, target === 'web' ? 1 : 0);
     assert.equal(D.querySelectorAll('.hgr').length, target === 'web' ? 1 : 0);
