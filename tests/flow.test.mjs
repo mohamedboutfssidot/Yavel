@@ -59,6 +59,7 @@ test('directions open a page with modes and routes', async () => {
   const { ev, D, click } = app;
   const id = ev("S.find(x=>!x.own&&acList(x).includes('dir')).id");
   ev(`st.sw.loc=true;st.tab='home';st.detail=${id};render()`);
+  click('[data-sinfo="1"]');
   click('[data-flow="dir"]');
   assert.equal(D.querySelectorAll('#fsheet [data-xf="dmode"]').length, 4);
   assert.ok(D.querySelector('#fsheet #dr_addr'));

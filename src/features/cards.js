@@ -1,4 +1,5 @@
 // features/cards.js — extracted from the single-file prototype. See docs/ARCHITECTURE.md
+import {hasOffer, offerPct} from '../data/catalog.js';
 import {WEB} from '../core/config.js';
 import {CHEV, ic} from '../core/icons.js';
 import {t} from '../core/i18n.js';
@@ -11,7 +12,7 @@ export function artOld(id,v=0){return `<svg viewBox="0 0 100 100" preserveAspect
 
 export const pvOf=s=>s.pv!==undefined?s.pv:s.id%3;
 
-export const mono=s=>`<i class="mono">${s.n.replace(/[^A-Za-zÀ-ÿ ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()}</i>`;
+export const mono=s=>`<i class="mono">${s.n.replace(/[^A-Za-zÀ-ÿ ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()}</i>${s.o?'':`<i class="cl-tag">${t('closed')}</i>`}${hasOffer(s)?`<i class="of-tag">-${offerPct(s)}%</i>`:''}`;
 
 export const STR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.4 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>'.repeat(5);
 

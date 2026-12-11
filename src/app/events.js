@@ -45,8 +45,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.pq){st.tab='search';st.q=d.pq;st.detail=null}
  else if(d.cc!==undefined){st.cc=d.cc||null}
  else if(d.fl)st.fl[d.fl]=st.fl[d.fl]?0:1;
- else if(d.open){if(st.tab==='search'&&st.q.trim().length>1){const qq=st.q.trim();st.hist=[qq,...st.hist.filter(h=>h!==qq)].slice(0,6);st.sc++}st.detail=+d.open;st.admin=false}
- else if(d.back!==undefined){st.detail=null;st.admin=false}
+ else if(d.open){if(st.tab==='search'&&st.q.trim().length>1){const qq=st.q.trim();st.hist=[qq,...st.hist.filter(h=>h!==qq)].slice(0,6);st.sc++}st.detail=+d.open;st.admin=false;R.sinfo=false;R.svpFresh=1}
+ else if(d.back!==undefined){st.detail=null;st.admin=false;R.sinfo=false}
+ else if(d.sinfo!==undefined){R.sinfo=d.sinfo==='1'}
  else if(d.admin!==undefined)st.admin=true;
  else if(d.tog){const s=sv(+d.tog);s.a=s.a?0:1}
  else if(d.fav){const i=+d.fav;st.favs.has(i)?st.favs.delete(i):st.favs.add(i)}
@@ -129,7 +130,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.rkreset!==undefined){R.lpw=[5,3,2,2,1,1];rkStars();rkRender();return}
  else if(d.lcat){R.lpCat=d.lcat;document.querySelectorAll('.cxt button').forEach(b=>b.classList.toggle('on',b.dataset.lcat===R.lpCat));const p=$('cxp');p.innerHTML=cxPanel(R.lpCat);p.classList.remove('swa');void p.offsetWidth;p.classList.add('swa');return}
  else if(d.lps){R.lpR=+d.lps;document.querySelectorAll('.lps-seg button').forEach(b=>b.classList.toggle('on',+b.dataset.lps===R.lpR));const p=$('lps');p.innerHTML=lpsPanel(R.lpR);p.classList.remove('swa');void p.offsetWidth;p.classList.add('swa');return}
- else if(d.dclose!==undefined){st.detail=null}
+ else if(d.dclose!==undefined){st.detail=null;R.sinfo=false}
  else if(d.gsall!==undefined){st.tab='search';st.q=d.gsall;st.detail=null;st.cc=null}
  else if(d.lmenu!==undefined){const h=$('lnav');if(h)h.classList.toggle('open');return}  else if(d.lgo){const hh=$('lnav');if(hh)hh.classList.remove('open');const el=document.getElementById('sec-'+d.lgo);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});return}
  else if(d.lauth){st.scr='auth';st.auth={mode:d.lauth,err:{},name:'',email:'',pwd:'',msg:'',show:0}}

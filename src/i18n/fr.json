@@ -556,7 +556,9 @@
   "lp_q6": "Comment Yavel utilise-t-il ma position ?",
   "lp_a6": "Uniquement pour trier les services par distance. Votre position exacte reste sur votre appareil ; seule une zone approximative, d’environ 1 km, sert à afficher le nom de votre lieu. Vous pouvez la désactiver à tout moment dans Confidentialité.",
   "lp_q7": "Puis-je référencer mon service gratuitement ?",
-  "lp_a7": "Oui. Le référencement est gratuit. Vous choisissez un modèle pour votre catégorie et renseignez vos informations. Le sponsoring est optionnel et toujours signalé."
+  "lp_a7": "Oui. Le référencement est gratuit. Vous choisissez un modèle pour votre catégorie et renseignez vos informations. Le sponsoring est optionnel et toujours signalé.",
+  "svp_offers": "Meilleures offres",
+  "hm_offers_s": "Articles en promotion chez des services ouverts maintenant."
  },
  "x": {
   "imp_t": "Importer depuis un lien",
