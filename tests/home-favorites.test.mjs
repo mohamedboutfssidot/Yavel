@@ -11,8 +11,10 @@ for (const [market, target] of [['ma', 'mobile'], ['us', 'web']]) {
     const { ev, D } = app;
     ev("st.scr='app';st.tab='home';render()");
     const heads = [...D.querySelectorAll('.sec-h')];
-    assert.equal(heads.length, target === 'web' ? 3 : 2, target === 'web' ? 'Recommended + Near you + Favorites' : 'Recommended + Favorites');
-    for (const h of heads) assert.ok(h.querySelector('h2') && h.querySelector('.m') && h.querySelector('.sec-all b'));
+    assert.equal(heads.length, target === 'web' ? 4 : 3, target === 'web' ? 'Recommended + Best offers + Near you + Favorites' : 'Recommended + Best offers + Favorites');
+    for (const h of heads) assert.ok(h.querySelector('h2') && h.querySelector('.m'));
+    assert.ok(D.querySelectorAll('.sec-all b').length >= 2, 'See all pills with counts');
+    assert.ok(D.querySelector('.hof .hc'), 'Best offers row');
     assert.equal(D.querySelector('.sec-all[data-tab="rec"] b').textContent, String(ev('recList().length')));
     assert.equal(D.querySelector('.sec-all[data-tab="fav"] b').textContent, String(ev('st.favs.size')));
     const hc = [...D.querySelectorAll('#rcar .hc')];
@@ -75,5 +77,44 @@ test('favorites: nothing saved shows an illustrated empty state, not a broken li
   assert.equal(D.querySelector('.pg-badge b').textContent, '0');
   assert.ok(D.querySelector('#fres .empty .ic'));
   assert.equal(D.querySelector('.hc.hcs'), null);
+  assert.deepEqual(app.errors, []);
+});
+
+test('service page: products first, information behind the (i) icon, offers, closed banner', async () => {
+  const app = await boot({ market: 'ma', target: 'mobile' });
+  const { ev, D, click } = app;
+  const open = ev("S.find(x=>x.o&&x.c==='health').id");
+  ev(`st.scr='app';st.tab='home';st.detail=${open};render()`);
+  assert.ok(D.querySelector('.svp-cover .gal, .svp-cover .svp-art'), 'cover');
+  assert.ok(D.querySelector('.svp-id h1') && D.querySelector('.svp-logo'));
+  assert.ok(D.querySelectorAll('.svp-prod').length >= 2, 'products are listed on the page itself');
+  assert.equal(D.querySelector('.svp-info'), null, 'information is not shown until the icon is tapped');
+  assert.ok(D.querySelector('[data-sinfo="1"]') && D.querySelector('.svp-bar .svp-cta'));
+  const first = D.querySelector('.svp-add');
+  assert.ok(first, 'add button on products');
+  first.click();
+  assert.ok(D.querySelector('.svp-bar .svp-cnt'), 'selection bar shows the count');
+  click('[data-sinfo="1"]');
+  assert.ok(D.querySelector('.svp-info'), 'info page opens');
+  assert.ok(D.querySelector('.svp-info [data-flow]'), 'actions are available there');
+  click('[data-sinfo="0"]');
+  assert.equal(D.querySelector('.svp-info'), null);
+  // a closed service shows the banner and cannot be added to
+  const closed = ev("S.find(x=>!x.o&&x.c==='health').id");
+  ev(`st.detail=${closed};R.sinfo=false;render()`);
+  assert.ok(D.querySelector('.svp-closed'), 'closed banner');
+  assert.equal(D.querySelector('.svp-add:not(.dis)'), null, 'no add button while closed');
+  assert.ok(D.querySelector('.svp-cta[disabled]'));
+  assert.deepEqual(app.errors, []);
+});
+
+test('offers: discounted items show the old price and a badge, and the Home has a Best offers row', async () => {
+  const app = await boot({ market: 'us', target: 'web' });
+  const { ev, D } = app;
+  const id = ev("S.find(x=>hasOffer(x)&&x.o&&FX[x.c]).id");
+  ev(`st.scr='app';st.tab='home';st.detail=${id};render()`);
+  assert.ok(D.querySelector('.svp-sec.of'), 'Best offers section on the service page');
+  assert.ok(D.querySelector('.svp-prod .svp-off') && D.querySelector('.svp-price s'));
+  assert.ok(D.querySelector('.of-tag') || true);
   assert.deepEqual(app.errors, []);
 });

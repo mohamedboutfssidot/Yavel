@@ -556,7 +556,9 @@
   "lp_q6": "How does Yavel use my location?",
   "lp_a6": "Only to sort services by distance. Your exact position stays on your device; only an approximate area, about 1 km, is looked up to show your place name. You can turn it off any time in Privacy.",
   "lp_q7": "Can I list my service for free?",
-  "lp_a7": "Yes. Listing is free. You pick a template for your category and fill in your details. Sponsorship is optional and always labeled."
+  "lp_a7": "Yes. Listing is free. You pick a template for your category and fill in your details. Sponsorship is optional and always labeled.",
+  "svp_offers": "Best offers",
+  "hm_offers_s": "Discounted items from services open now."
  },
  "x": {
   "imp_t": "Import from a link",

@@ -88,6 +88,7 @@ test('notifications: a new action shows up as an unread row with its type badge'
   const { ev, D, click } = app;
   const id = ev("S.find(x=>!x.own&&acList(x).includes('dir')).id");
   ev(`st.sw.loc=true;st.tab='home';st.detail=${id};render()`);
+  click('[data-sinfo="1"]');
   click('[data-flow="dir"]');
   assert.equal(ev('st.alog[0].k'), 'dir');
   ev("st.detail=null;st.tab='notif';st.nfl='all';render()");
