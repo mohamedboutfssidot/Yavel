@@ -90,18 +90,19 @@ test('settings: the location tile reflects a real position and toggles it off', 
   assert.deepEqual(app.errors, []);
 });
 
-test('web home: welcome card with stats, near-you list by distance, quick actions, location tip', async () => {
+test('web home: big question, open-now counter, closest services, offers mosaic, side panel; the phone keeps its own feed', async () => {
   const web = await boot({ market: 'us', target: 'web' });
-  const { ev, D, w, wait: w8 } = web;
+  const { ev, D, w } = web;
   ev("st.scr='app';st.tab='home';render()");
-  assert.ok(D.querySelector('.hwx-welcome'));
-  const nums = [...D.querySelectorAll('.hwx-stats button b')].map((b) => b.textContent);
-  assert.equal(nums[0], String(ev('st.favs.size')));
-  assert.equal(nums[2], String(ev('C.length')));
-  assert.equal(D.querySelectorAll('.hwx-cats .chip[data-gocat]').length, ev('C.length'));
-  const near = [...D.querySelectorAll('.hgl .cgrid')][0];
-  assert.deepEqual([...near.querySelectorAll('.card')].map((c) => +c.dataset.open), Array.from(ev('act().slice().sort((a,b)=>a.d-b.d).slice(0,4).map(s=>s.id)')), 'closest first');
-  assert.ok(D.querySelectorAll('.hwx-qa button').length >= 4);
+  assert.ok(D.querySelector('.hwx-hero h1') && D.querySelector('.hwx-hero .sb'));
+  const open = Array.from(ev('act().filter(s=>s.o).slice().sort((a,b)=>a.d-b.d||b.r-a.r).map(s=>s.id)'));
+  assert.equal(D.querySelector('.hwx-now b').textContent, String(open.length), 'counter of services open now');
+  assert.equal(D.querySelectorAll('.hwx-hero .hm-cat[data-gocat]').length, ev('C.length'));
+  const grid = D.querySelector('.hgl .cgrid');
+  assert.deepEqual([...grid.querySelectorAll('.card')].map((c) => +c.dataset.open), open.slice(0, 6), 'closest open services first');
+  assert.ok(D.querySelector('.hm-mos .hm-of .svp-off'), 'offers mosaic with discount badges');
+  assert.ok(D.querySelectorAll('.hgr .hsr').length >= 3, 'favorites, recents and notifications in the side panel');
+  assert.equal(D.querySelector('.hwx-qa'), null, 'no duplicate shortcuts for visitors');
   assert.ok(D.querySelector('.hwx-tip [data-locon]'), 'tip to enable location');
   fakeGeo(w, 37.7749, -122.4194);
   await ev('requestLocation()');
@@ -111,8 +112,9 @@ test('web home: welcome card with stats, near-you list by distance, quick action
   assert.deepEqual(web.errors, []);
   const mob = await boot({ market: 'ma', target: 'mobile' });
   mob.ev("st.scr='app';st.tab='home';render()");
-  assert.equal(mob.D.querySelector('.hwx-welcome'), null, 'the phone home keeps its own layout');
-  assert.equal(mob.D.querySelector('.hwx-qa'), null);
+  assert.equal(mob.D.querySelector('.hwx-hero'), null, 'the phone home keeps its own layout');
+  assert.ok(mob.D.querySelector('.hm-hero .hm-cats') && mob.D.querySelectorAll('.hm-row').length === 4);
+  assert.deepEqual(mob.errors, []);
 });
 
 for (const [market, label] of [['us', 'US website'], ['ma', 'Moroccan website']]) {

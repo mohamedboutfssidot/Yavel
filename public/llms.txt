@@ -1,0 +1,8 @@
+# Yavel
+
+> Yavel is a neutral layer between people and services: discover, rank by the stars users give, and open the partner's own page. No payments go through Yavel.
+
+## For AI agents
+- Machine-readable description: /.well-known/yavel-agent.json
+- In the page: window.yavelAgent.call(tool, args). Tools: search_services, get_service, list_favorites, propose_action, get_proposal.
+- Control: the user enables agents in Settings (off by default). Agents can read and propose. Every action needs the user's approval. Agents can never pay.

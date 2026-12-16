@@ -11,22 +11,26 @@ for (const [market, target] of [['ma', 'mobile'], ['us', 'web']]) {
     const { ev, D } = app;
     ev("st.scr='app';st.tab='home';render()");
     const heads = [...D.querySelectorAll('.sec-h')];
-    assert.equal(heads.length, target === 'web' ? 4 : 3, target === 'web' ? 'Recommended + Best offers + Near you + Favorites' : 'Recommended + Best offers + Favorites');
+    assert.equal(heads.length, target === 'web' ? 3 : 4, target === 'web' ? 'Open now + Best offers + Recommended' : 'Open now + Best offers + Favorites + Recommended');
     for (const h of heads) assert.ok(h.querySelector('h2') && h.querySelector('.m'));
     assert.ok(D.querySelectorAll('.sec-all b').length >= 2, 'See all pills with counts');
-    assert.ok(D.querySelector('.hof .hc'), 'Best offers row');
+    assert.ok(D.querySelector('.hm-of'), 'Best offers: image cards');
     assert.equal(D.querySelector('.sec-all[data-tab="rec"] b').textContent, String(ev('recList().length')));
-    assert.equal(D.querySelector('.sec-all[data-tab="fav"] b').textContent, String(ev('st.favs.size')));
+    assert.equal(D.querySelector('.sec-all[data-tab="cats"] b').textContent, String(ev('act().filter(s=>s.o).length')), 'count of services open now');
     const hc = [...D.querySelectorAll('#rcar .hc')];
     assert.ok(hc.length >= 3);
     assert.deepEqual(hc.slice(0, 10).map(idx), Array.from({ length: 10 }, (_, i) => String(i)), 'each carousel card has its own delay index (the loop clones repeat them)');
-    const grids = [...D.querySelectorAll('.cgrid')];
-    assert.ok(grids.length >= 1);
-    for (const g of grids) {
-      const cards = [...g.querySelectorAll('.card')];
-      assert.ok(cards.length > 0 && cards.every((c, i) => idx(c) === String(Math.min(i, 10))), 'each list restarts its own stagger');
+    const stag = [...D.querySelectorAll('.cgrid .card, .hm-row, .hm-of, .hm-fav')];
+    assert.ok(stag.length >= 4 && stag.every((c) => idx(c) !== undefined), 'every block has its entrance delay index');
+    if (target === 'mobile') {
+      assert.equal(D.querySelectorAll('.hm-row').length, 4, 'four services open near you');
+      assert.ok(D.querySelectorAll('.hm-cat[data-gocat]').length >= 5 && D.querySelector('.hm-hero .sb'), 'search and category rail first');
+      assert.ok(D.querySelector('.hm-favs, .hm-fe'), 'favorites as quick avatars');
+      assert.equal(D.querySelector('.cgrid'), null, 'no long card grid on the phone');
+    } else {
+      assert.equal(D.querySelectorAll('.hgl .cgrid .card').length, 6);
+      assert.ok(D.querySelector('.hm-mos .hm-of.big'), 'offers mosaic');
     }
-    if (target === 'web') assert.equal(D.querySelectorAll('.cgrid').length >= 2, true, 'Near you + Favorites');
     // the layout difference between the phone and the website is kept
     assert.equal(D.querySelectorAll('.wcm').length, target === 'web' ? 1 : 0);
     assert.equal(D.querySelectorAll('.hgr').length, target === 'web' ? 1 : 0);
@@ -114,7 +118,7 @@ test('offers: discounted items show the old price and a badge, and the Home has 
   const id = ev("S.find(x=>hasOffer(x)&&x.o&&FX[x.c]).id");
   ev(`st.scr='app';st.tab='home';st.detail=${id};render()`);
   assert.ok(D.querySelector('.svp-sec.of'), 'Best offers section on the service page');
-  assert.ok(D.querySelector('.svp-prod .svp-off') && D.querySelector('.svp-price s'));
+  assert.ok(D.querySelector('.svp-orail .svp-oc .svp-off') && D.querySelector('.svp-oc .svp-price s'), 'offer cards with badge and old price');
   assert.ok(D.querySelector('.of-tag') || true);
   assert.deepEqual(app.errors, []);
 });

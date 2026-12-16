@@ -3,6 +3,7 @@ import {launch, render, showLocOverlay} from './shell.js';
 import {WEB, WEBEN} from '../core/config.js';
 import {D3} from '../core/d3.js';
 import {GEO, clearLocation, lookupPlace, requestLocation} from '../core/geo.js';
+import {AG, agApprove, agDecline, agentClear, agentSet, demoAgent} from '../features/agent.js';
 import {$, esc, tmin} from '../core/dom.js';
 import {t, tt} from '../core/i18n.js';
 import {GEN, MK, S, freshAdd, st} from '../core/market.js';
@@ -32,6 +33,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.theme){st.theme=d.theme;applyTheme()}
  else if(d.mode!==undefined)st.mode=st.mode==='login'?'reg':'login';
  else if(d.sp!==undefined){st.sp=d.sp||null;st.ok={};st.faq=-1;st.pw={cur:'',new:'',conf:''};st.detail=null;st.admin=false}
+ else if(d.agset!==undefined){agentSet(d.agset,!(d.agset==='on'?AG.on:d.agset==='auto'?AG.auto:AG.scopes[d.agset]))}
+ else if(d.agtry!==undefined){demoAgent()}
+ else if(d.agok!==undefined){const p=agApprove(d.agok);if(p&&(p.action==='book'||p.action==='order')){flOpen(p.action,p.sid);return}}
+ else if(d.agno!==undefined){agDecline(d.agno)}
+ else if(d.agclr!==undefined){agentClear()}
  else if(d.sw){if(d.sw==='loc'){if(st.sw.loc&&(GEO.status==='found'||GEO.status==='far')){st.sw.loc=0;clearLocation()}else{showLocOverlay();return}}else st.sw[d.sw]=st.sw[d.sw]?0:1}
  else if(d.saveprof!==undefined){st.ok.profile=1}
  else if(d.savepw!==undefined){const w=st.pw;if(w.cur&&w.new.length>=8&&w.new===w.conf){st.ok.pwd=1;st.pw={cur:'',new:'',conf:''}}else st.ok.pwd=-1}

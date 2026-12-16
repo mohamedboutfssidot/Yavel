@@ -9,6 +9,7 @@ import {R} from '../core/runtime.js';
 import {sv, unread} from '../core/state.js';
 import {ensureP} from '../data/catalog.js';
 import {artS} from './cards.js';
+import {agReq, pendingProps} from './agent.js';
 import {FLT, flBase, flConf, flDay, flTimeLabel} from './flow.js';
 import {money} from './sponsor.js';
 import {ctr} from '../i18n/content.js';
@@ -48,4 +49,4 @@ export function notif(){nst();const u=unread(),f=st.nfl,all=st.nt.map((n,i)=>[n,
  grp=L=>{let k=0;const sec=(lab,A)=>A.length?`<div class="nf-grp"><span>${XT(lab)}</span><b>${A.length}</b></div>${A.map(x=>ntRow(x[0],x[1],k++)).join('')}`:'';return sec('nf_new',L.filter(x=>!x[0].r))+sec('nf_earlier',L.filter(x=>x[0].r))},
  none=k=>`<div class="empty nf-empty"><span class="ic">${ic('notifications-outline',26)}</span><p>${XT(k)}</p></div>`;let b='';
 if(f==='act')b=st.alog.length?st.alog.map((l,i)=>actRow(l,i)).join(''):none('nf_none_act');else if(f==='tk')b=st.tks.length?`<div class="nf-tks">${st.tks.map(tkCard).join('')}</div>`:none('nf_none_tk');else{const L=f==='svc'?svc:all;b=L.length?grp(L):none('nf_none_svc')}
-return `<div class="nf-head"><div><h1>${t('notif_t')}</h1><p class="m nf-sub">${u?`<i class="ud"></i>${u} ${t('unread')}`:`${ic2('check-circle',15)}${t('uptodate')}`}</p></div>${u?`<button class="nf-mark" data-readall>${ic2('check-circle',14)}${t('mark_all')}</button>`:''}</div><div class="nfbar" role="group" aria-label="${XT('nf_filter')}">${chips}</div><div class="nf-list">${b}</div>`}
+return `${pendingProps().length?`<div class="ag-box">${pendingProps().map(agReq).join('')}</div>`:''}<div class="nf-head"><div><h1>${t('notif_t')}</h1><p class="m nf-sub">${u?`<i class="ud"></i>${u} ${t('unread')}`:`${ic2('check-circle',15)}${t('uptodate')}`}</p></div>${u?`<button class="nf-mark" data-readall>${ic2('check-circle',14)}${t('mark_all')}</button>`:''}</div><div class="nfbar" role="group" aria-label="${XT('nf_filter')}">${chips}</div><div class="nf-list">${b}</div>`}
