@@ -1,0 +1,65 @@
+{
+ "schema": "yavel-agent/1",
+ "name": "Yavel",
+ "description": "Neutral layer between people and services: discover, rank by user stars, open the partner's own page. Agents read and propose; the user approves. No payments.",
+ "access": {
+  "in_page": "window.yavelAgent.call(tool, args)",
+  "webmcp": "navigator.modelContext tools, when the browser supports WebMCP",
+  "server_api": "planned"
+ },
+ "control": {
+  "enabled_by": "the user, in Settings, AI agents (off by default)",
+  "read": "search_services, get_service, get_proposal",
+  "write": "propose_action only; the user approves in Yavel",
+  "payments": "never",
+  "proposal_expiry_minutes": 15,
+  "max_pending_proposals": 3,
+  "rate_limit_per_minute": 30,
+  "audit": "every call is listed in Settings, AI agents, Recent activity"
+ },
+ "ranking": "Stars given by users, then distance. Sponsored services are always labeled.",
+ "tools": [
+  {
+   "name": "search_services",
+   "scope": "read",
+   "input": {
+    "query": "string",
+    "category": "string",
+    "open_now": "boolean",
+    "max_distance": "number",
+    "min_stars": "number",
+    "with_offers": "boolean",
+    "limit": "integer"
+   }
+  },
+  {
+   "name": "get_service",
+   "scope": "read",
+   "input": {
+    "id": "integer"
+   }
+  },
+  {
+   "name": "list_favorites",
+   "scope": "favorites",
+   "input": {}
+  },
+  {
+   "name": "propose_action",
+   "scope": "prepare or favorites",
+   "input": {
+    "id": "integer",
+    "action": "favorite|call|directions|whatsapp|book|order",
+    "products": "integer[]",
+    "note": "string"
+   }
+  },
+  {
+   "name": "get_proposal",
+   "scope": "read",
+   "input": {
+    "proposal_id": "string"
+   }
+  }
+ ]
+}
