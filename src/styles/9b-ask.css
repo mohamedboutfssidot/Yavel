@@ -34,3 +34,9 @@
 @keyframes askUp{from{opacity:0;transform:translateY(24px)}}
 @keyframes askIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){.ask-sheet,.ask-item,.ask-confirm,.ask-done,.ask-table{animation:none}}
+.ask-doors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-block:12px}
+.ask-door{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border:1px solid #e0d5c2;border-radius:14px;background:#fff;color:#1d2e28;cursor:pointer;animation:askIn .35s ease-out both;animation-delay:calc(var(--n)*.025s)}
+.ask-door span{font-size:22px}
+.ask-door small{font-size:10px;line-height:1.2}
+.ask-door:active{transform:scale(.93)}
+@media (prefers-reduced-motion:reduce){.ask-door{animation:none}}
