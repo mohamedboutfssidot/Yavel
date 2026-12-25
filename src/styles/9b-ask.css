@@ -1,60 +1,53 @@
-.ask-fab{position:absolute;inset-inline-end:16px;bottom:86px;z-index:30;border:0;border-radius:999px;padding:12px 18px;font:600 14px/1 inherit;background:#2f4a41;color:#fff;box-shadow:0 8px 24px #0004;cursor:pointer}
+.ask-fab{position:absolute;inset-inline-end:16px;bottom:86px;z-index:30;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;font:600 14px/1 var(--fb);background:var(--pri);color:var(--onpri);box-shadow:var(--sh);cursor:pointer}
 .ask-fab[hidden]{display:none}
-.ask-sheet{position:absolute;inset:0;z-index:40;overflow:auto;padding:20px 16px 40px;background:#f3eee5;color:#1d2e28}
+.ask-sheet{position:absolute;inset:0;z-index:40;overflow:auto;padding:16px 16px 40px;background:var(--bg);color:var(--t1);font-family:var(--fb);animation:askUp .35s ease-out}
 .ask-sheet>*{max-width:720px;margin-inline:auto}
+.ask-sheet h2,.ask-head{font-family:var(--fh)}
+.ask-ic{display:inline-flex;flex:none}
 .ask-x{display:block;border:0;background:none;font-size:28px;cursor:pointer;color:inherit}
 .ask-form{display:flex;gap:8px;margin-block:12px}
-.ask-form input{flex:1;min-width:0;padding:14px;border-radius:14px;border:1px solid #b08b58;font:inherit;background:#fff;color:#111}
-.ask-go{border:0;border-radius:14px;padding:0 20px;background:#2f4a41;color:#fff;font-size:20px;cursor:pointer}
-.ask-chips{display:flex;flex-wrap:wrap;gap:6px}
-.ask-note{font-size:13px;opacity:.75;margin-block:10px}
-.ask-res .card{width:100%;color:#111}
-.ask-price{margin:4px 12px 14px;font-weight:600;font-size:13px}
-.ask-sheet{animation:askUp .35s ease-out}
-.ask-steps{list-style:none;padding:0;font-size:14px}
-.ask-steps li{opacity:.35;transition:opacity .3s,transform .3s;padding:3px 0}
-.ask-steps li::before{content:'○ '}
-.ask-steps li.now{opacity:1;transform:translateX(4px)}
-.ask-steps li.ok{opacity:.8}
-.ask-steps li.ok::before{content:'✓ ';color:#2f4a41}
-.ask-item{animation:askIn .45s ease-out both;animation-delay:calc(var(--n)*.09s);margin-bottom:14px;padding:8px;border-radius:18px;background:#fff}
-.ask-item.best{border:2px solid #b08b58}
-.ask-badge{font:700 12px/1 inherit;color:#8a6a3f;display:block;margin:4px 6px 8px}
-.ask-facts,.ask-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 4px}
-.ask-facts span{font-size:12px;background:#f3eee5;border-radius:8px;padding:5px 8px;color:#111}
-.ask-why{margin:4px 6px;font-size:13px;color:#2f4a41}
-.ask-btn{border:1px solid #2f4a41;background:none;color:#2f4a41;border-radius:999px;padding:8px 14px;font:600 13px/1 inherit;cursor:pointer;transition:transform .15s}
-.ask-btn:active{transform:scale(.94)}
-.ask-btn.main{background:#2f4a41;color:#fff}
-.ask-confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:12px;background:#f3eee5;color:#111;animation:askUp .3s ease-out}
-.ask-confirm b{width:100%;font-size:13px}
-.ask-done{margin:6px;color:#2f4a41;font-weight:600;animation:askUp .3s ease-out}
-.ask-table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;color:#111;border-radius:12px;animation:askUp .5s ease-out}
-.ask-table th,.ask-table td{padding:8px 6px;border-bottom:1px solid #eee;text-align:start}
-@keyframes askUp{from{opacity:0;transform:translateY(24px)}}
-@keyframes askIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
-@media (prefers-reduced-motion:reduce){.ask-sheet,.ask-item,.ask-confirm,.ask-done,.ask-table{animation:none}}
-.ask-doors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-block:12px}
-.ask-door{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border:1px solid #e0d5c2;border-radius:14px;background:#fff;color:#1d2e28;cursor:pointer;animation:askIn .35s ease-out both;animation-delay:calc(var(--n)*.025s)}
-.ask-door span{font-size:22px}
-.ask-door small{font-size:10px;line-height:1.2}
-.ask-door:active{transform:scale(.93)}
-@media (prefers-reduced-motion:reduce){.ask-door{animation:none}}
-.ask-sugg{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
-.ask-pill{border:1px solid #d9cbb2;background:#fff;color:#1d2e28;border-radius:999px;padding:8px 12px;font:500 12px/1 inherit;cursor:pointer}
-.ask-all{display:none;border:0;background:none;color:#2f4a41;font:600 13px/1 inherit;padding:8px 0;cursor:pointer}
+.ask-form input{flex:1;min-width:0;padding:14px 18px;border-radius:999px;border:1px solid var(--ln);font:inherit;background:var(--s1);color:var(--t1)}
+.ask-go{border:0;border-radius:999px;width:50px;background:var(--pri);color:var(--onpri);font-size:20px;cursor:pointer}
+.ask-sugg,.ask-chips,.ask-facts{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.ask-pill,.ask-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);background:var(--bg);color:var(--t1);border-radius:999px;padding:9px 13px;font:600 12px/1 var(--fb);cursor:pointer;transition:transform .15s}
+.ask-btn.main{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.ask-btn:active,.ask-door:active{transform:scale(.94)}
+.ask-all{display:none;border:0;background:none;color:var(--ac);font:600 13px/1 var(--fb);padding:8px 0;cursor:pointer}
 .ask-sheet.answered .ask-doors{display:none}
 .ask-sheet.answered .ask-all{display:block}
-.ask-head{font-size:17px;margin-block:12px 8px;animation:askUp .35s ease-out}
+.ask-doors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-block:12px}
+.ask-door{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;border:0;border-radius:14px;background:var(--s1);color:var(--t1);cursor:pointer;animation:askIn .35s ease-out both;animation-delay:calc(var(--n)*.025s)}
+.ask-door small{font:600 10px/1.2 var(--fb)}
+.ask-steps{list-style:none;padding:0;font-size:13px}
+.ask-steps li{display:flex;align-items:center;gap:8px;opacity:.35;transition:opacity .3s;padding:3px 0}
+.ask-steps li::before{content:'';width:8px;height:8px;border-radius:50%;border:2px solid var(--ac)}
+.ask-steps li.now{opacity:1}
+.ask-steps li.ok{opacity:.8}
+.ask-steps li.ok::before{background:var(--ac)}
+.ask-note{font-size:13px;color:var(--t3);margin-block:10px}
+.ask-head{font-size:18px;margin-block:12px 8px}
+.ask-item{animation:askIn .45s ease-out both;margin-bottom:14px;padding:10px;border-radius:18px;border:1px solid var(--ln)}
+.ask-item.best{border:1.5px solid var(--ac)}
+.ask-item .card{width:100%}
+.ask-badge{display:block;margin:2px 4px 8px;font:700 11px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--ac)}
+.ask-facts span{font-size:12px;background:var(--s1);border-radius:8px;padding:6px 9px}
+.ask-why{margin:4px;font-size:13px;color:var(--t3)}
+.ask-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-block:10px}
+.ask-actions .ask-btn{justify-content:center;border-radius:12px;padding:11px 6px}
+.ask-confirm{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-radius:12px;background:var(--s1);animation:askUp .3s ease-out}
+.ask-confirm b{width:100%;font-size:13px}
+.ask-done{margin:6px;color:var(--ac);font-weight:700}
 .ask-rest{display:grid;gap:8px}
 .ask-rest.m-deals{grid-template-columns:1fr 1fr}
-.ask-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;text-align:start;border:0;border-radius:14px;background:#fff;color:#111;padding:12px;cursor:pointer;animation:askIn .4s ease-out both;animation-delay:calc(var(--n)*.07s)}
+.ask-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;text-align:start;border:0;border-radius:14px;background:var(--s1);color:var(--t1);padding:13px;font-family:var(--fb);cursor:pointer;animation:askIn .4s ease-out both;animation-delay:calc(var(--n)*.07s)}
 .ask-row .name{flex:1;font-weight:600}
-.ask-row .val{font-weight:700;color:#2f4a41}
-.ask-row .big{font-size:20px;font-weight:800;color:#b08b58;min-width:34px}
-.ask-row i{display:block;flex-basis:100%;height:5px;border-radius:5px;background:#b08b58}
+.ask-row .val{font-weight:700}
+.ask-row .big{font:800 20px/1 var(--fh);color:var(--ac);min-width:34px}
+.ask-row i{display:block;flex-basis:100%;height:4px;border-radius:4px;background:var(--ac)}
 .m-deals .ask-row{flex-direction:column;align-items:flex-start}
 .m-deals .big{font-size:28px}
-.ask-row .sub{font-size:12px;opacity:.7}
-.ask-row .old{font-size:12px;text-decoration:line-through;opacity:.6}
-@media (prefers-reduced-motion:reduce){.ask-row,.ask-head{animation:none}}
+.ask-row .sub,.ask-row .old{font-size:12px;color:var(--t3)}
+.ask-row .old{text-decoration:line-through}
+@keyframes askUp{from{opacity:0;transform:translateY(24px)}}
+@keyframes askIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.ask-sheet,.ask-item,.ask-confirm,.ask-door,.ask-row{animation:none}}
