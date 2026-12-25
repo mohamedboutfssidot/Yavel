@@ -19,6 +19,7 @@ import './features/service.js';
 import './features/notifications.js';
 import './features/ai.js';
 import './features/partner.js';
+import './features/ask.js';
 import './features/flow.js';
 import './features/global-search.js';
 import './features/search.js';
