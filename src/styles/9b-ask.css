@@ -34,3 +34,27 @@
 @keyframes askUp{from{opacity:0;transform:translateY(24px)}}
 @keyframes askIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){.ask-sheet,.ask-item,.ask-confirm,.ask-done,.ask-table{animation:none}}
+.ask-doors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-block:12px}
+.ask-door{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border:1px solid #e0d5c2;border-radius:14px;background:#fff;color:#1d2e28;cursor:pointer;animation:askIn .35s ease-out both;animation-delay:calc(var(--n)*.025s)}
+.ask-door span{font-size:22px}
+.ask-door small{font-size:10px;line-height:1.2}
+.ask-door:active{transform:scale(.93)}
+@media (prefers-reduced-motion:reduce){.ask-door{animation:none}}
+.ask-sugg{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.ask-pill{border:1px solid #d9cbb2;background:#fff;color:#1d2e28;border-radius:999px;padding:8px 12px;font:500 12px/1 inherit;cursor:pointer}
+.ask-all{display:none;border:0;background:none;color:#2f4a41;font:600 13px/1 inherit;padding:8px 0;cursor:pointer}
+.ask-sheet.answered .ask-doors{display:none}
+.ask-sheet.answered .ask-all{display:block}
+.ask-head{font-size:17px;margin-block:12px 8px;animation:askUp .35s ease-out}
+.ask-rest{display:grid;gap:8px}
+.ask-rest.m-deals{grid-template-columns:1fr 1fr}
+.ask-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;text-align:start;border:0;border-radius:14px;background:#fff;color:#111;padding:12px;cursor:pointer;animation:askIn .4s ease-out both;animation-delay:calc(var(--n)*.07s)}
+.ask-row .name{flex:1;font-weight:600}
+.ask-row .val{font-weight:700;color:#2f4a41}
+.ask-row .big{font-size:20px;font-weight:800;color:#b08b58;min-width:34px}
+.ask-row i{display:block;flex-basis:100%;height:5px;border-radius:5px;background:#b08b58}
+.m-deals .ask-row{flex-direction:column;align-items:flex-start}
+.m-deals .big{font-size:28px}
+.ask-row .sub{font-size:12px;opacity:.7}
+.ask-row .old{font-size:12px;text-decoration:line-through;opacity:.6}
+@media (prefers-reduced-motion:reduce){.ask-row,.ask-head{animation:none}}
