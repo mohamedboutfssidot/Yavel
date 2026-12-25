@@ -25,7 +25,7 @@ export function localIntent(m){const s=m.toLowerCase(),price=s.match(/(?:under|m
  return{action,category,keyword:item||(category?'':s.trim()),openNow:/open|ouvert|مفتوح/.test(s),maxKm:km&&+km[1],minStars:/best|top|meilleur|أحسن/.test(s)?4.5:null,maxPrice:price&&+(price[1]||price[2]),sort:/worst|lowest rated|pire|moins bien|أسوأ|اسوأ|خايب/.test(s)?'worst':/cheap|pas cher|رخيص/.test(s)?'price':/near|close|proche|قريب/.test(s)?'near':'best'}}
 
 export function findServices(i){const kw=String(i.keyword||'').toLowerCase(),cat=WORDS[i.category]?i.category:null,max=num(i.maxPrice),km=num(i.maxKm),stars=num(i.minStars);
- let list=act().filter(s=>(!cat||s.c===cat)&&(!i.openNow||s.o)&&(!km||s.d<=km)&&(!stars||s.r>=stars)&&(!i.offers||hasOffer(s))).map(s=>{ensureP(s);const items=s.items||[],hit=kw?items.filter(x=>String(x[0]).toLowerCase().includes(kw)):[];return{s,hit,pool:i.offers&&items.some(x=>x[9])?items.filter(x=>x[9]):hit.length?hit:items,k:score(s,'')}});
+ let list=act().filter(s=>(!cat||s.c===cat)&&(!(i.openNow||i.action==='book')||s.o)&&(!km||s.d<=km)&&(!stars||s.r>=stars)&&(!i.offers||hasOffer(s))).map(s=>{ensureP(s);const items=s.items||[],hit=kw?items.filter(x=>String(x[0]).toLowerCase().includes(kw)):[];return{s,hit,pool:i.offers&&items.some(x=>x[9])?items.filter(x=>x[9]):hit.length?hit:kw?[]:items,k:score(s,'')}});
  if(kw){const m=list.filter(x=>x.hit.length||x.s.n.toLowerCase().includes(kw));if(m.length||!cat)list=m}
  list.forEach(x=>{const p=x.pool.filter(y=>y[1]>0&&(!max||y[1]<=max)).sort((a,b)=>a[1]-b[1]);x.item=p[0]});
  if(max)list=list.filter(x=>x.item);
@@ -65,7 +65,29 @@ function item(f,n,why,badge){const a=ax(),w=el('div','ask-item'+(why?' best':'')
 function compare(list){const a=ax(),t_=el('table','ask-table');const row=(h,fn)=>{const tr=el('tr','');tr.append(el('th','',h));list.forEach(f=>tr.append(el('td','',fn(f))));t_.append(tr)};
  row(a.compare,f=>f.s.n);row('★',f=>String(f.s.r));row('km',f=>String(f.s.d));row('💰',f=>f.item?money(f.item[1]):'-');return t_}
 
-async function ask(msg,out,preset){const x=tx(),a=ax();const steps=el('ol','ask-steps');a.steps.forEach(v=>steps.append(el('li','',v)));out.replaceChildren(steps);
+const U={en:{more:'Other choices',next:'Refine',all:'All shortcuts',recent:'Recent',r:['Cheaper','Closer','Best rated','Open now','Offers'],s:{am:['Pharmacy open now','Taxi near me','Haircut under 200'],noon:['Lunch near me','Cheapest pizza','Food offers'],pm:['Dinner best rated','Hotel tonight','Taxi now']},
+ h:{deals:n=>`Biggest discount: ${n}`,price:n=>`Lowest price: ${n}`,near:n=>`Closest to you: ${n}`,rank:n=>`Ranked by stars, first: ${n}`,low:n=>`Lowest rated: ${n}`,act:n=>`Ready to act with ${n}`,list:n=>`Our suggestion: ${n}`}},
+fr:{more:'Autres choix',next:'Affiner',all:'Tous les raccourcis',recent:'Récents',r:['Moins cher','Plus proche','Mieux noté','Ouvert','Offres'],s:{am:['Pharmacie ouverte','Taxi proche','Coiffeur moins de 200'],noon:['Déjeuner proche','Pizza pas cher','Offres restaurant'],pm:['Dîner meilleur','Hôtel ce soir','Taxi']},
+ h:{deals:n=>`La plus grosse remise : ${n}`,price:n=>`Le prix le plus bas : ${n}`,near:n=>`Le plus proche : ${n}`,rank:n=>`Classé par étoiles, en tête : ${n}`,low:n=>`Le moins bien noté : ${n}`,act:n=>`Prêt à agir avec ${n}`,list:n=>`Notre suggestion : ${n}`}},
+ar:{more:'خيارات أخرى',next:'تحسين',all:'كل الاختصارات',recent:'الأخيرة',r:['أرخص','أقرب','الأعلى تقييماً','مفتوح','عروض'],s:{am:['صيدلية مفتوح','طاكسي قريب','حلاق'],noon:['مطعم قريب','بيتزا رخيص','عروض مطعم'],pm:['عشاء أحسن','فندق','طاكسي']},
+ h:{deals:n=>`أكبر تخفيض: ${n}`,price:n=>`أرخص سعر: ${n}`,near:n=>`الأقرب: ${n}`,rank:n=>`الأول بالنجوم: ${n}`,low:n=>`الأقل تقييماً: ${n}`,act:n=>`جاهز مع ${n}`,list:n=>`اقتراحنا: ${n}`}}};
+const ux=()=>U[st.lang]||U.en;
+const REFINE=[{sort:'price'},{sort:'near'},{sort:'rating'},{openNow:true},{offers:true,sort:'offers'}];
+const recent=[];
+const modeOf=i=>i.action?'act':i.offers?'deals':({price:'price',near:'near',rating:'rank',worst:'low'})[i.sort]||'list';
+
+// The rest of the answer takes the shape of the question; a tap on any line opens the service page.
+function rest(mode,list){const max=Math.max(...list.map(f=>mode==='near'?f.s.d:f.item?f.item[1]:0),1),box=el('div','ask-rest m-'+mode);
+ list.forEach((f,n)=>{const b=el('button','ask-row');b.type='button';b.dataset.open=f.s.id;b.style.setProperty('--n',n);
+  const add=(c,v)=>b.append(el('span',c,v));
+  if(mode==='deals'){add('big',f.item&&f.item[9]?`-${f.item[9]}%`:'🏷️');add('name',f.s.n);add('sub',f.item?f.item[0]:'');if(f.item){if(f.item[8])add('old',money(f.item[8]));add('val',money(f.item[1]))}}
+  else if(mode==='rank'||mode==='low'){add('big',String(n+2));add('name',f.s.n);add('val',`★ ${f.s.r}`)}
+  else{add('name',f.s.n);add('val',mode==='near'?`${f.s.d} km`:mode==='price'&&f.item?money(f.item[1]):`★ ${f.s.r} · ${f.s.d} km`);
+   if(mode==='price'||mode==='near'){const bar=el('i','');bar.style.width=`${Math.max(6,100*(mode==='near'?f.s.d:f.item?f.item[1]:0)/max)}%`;b.append(bar)}}
+  box.append(b)});return box}
+
+async function ask(msg,out,preset){if(msg&&!preset){const k=recent.indexOf(msg);if(k>=0)recent.splice(k,1);recent.unshift(msg);recent.length=Math.min(recent.length,3)}
+ out.parentNode.classList.add('answered');const x=tx(),a=ax();const steps=el('ol','ask-steps');a.steps.forEach(v=>steps.append(el('li','',v)));out.replaceChildren(steps);
  const li=steps.children;li[0].className='now';
  let intent,offline='';
  try{if(preset)intent=preset;else{const r=await fetch('/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:msg})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.intent)throw new Error(`${r.status} ${d.error?.code||d.error||''}`);intent=d.intent}}catch(e){intent=localIntent(msg);offline=String(e.message).slice(0,60)}
@@ -73,10 +95,13 @@ async function ask(msg,out,preset){const x=tx(),a=ax();const steps=el('ol','ask-
  const found=findServices(intent);await wait(350);li[2].className='ok';
  const tags=el('div','ask-chips');chips(intent).forEach(c=>tags.append(el('span','tag',String(c))));
  out.append(tags,el('p','ask-note',found.length?`${found.length} ${x[4]}`:x[5]));
- if(found.length){const why={offers:a.deal,worst:a.low,rating:a.top,near:a.near,price:a.cheap}[intent.sort]||a.rank;
-  const res=el('div','ask-res');found.forEach((f,n)=>res.append(item(f,n,n?'':why,intent.sort==='worst'?a.low:a.best)));out.append(res);
-  if(found.length>1)out.append(compare(found.slice(0,3)));
-  if(['book','directions','call','favorite'].includes(intent.action))res.firstChild.run(intent.action)}
+ if(found.length){const mode=modeOf(intent),u=ux(),why={offers:a.deal,worst:a.low,rating:a.top,near:a.near,price:found[0].item?a.cheap:null}[intent.sort]||a.rank;
+  out.append(el('h3','ask-head',u.h[mode==='price'&&!found[0].item?'list':mode](found[0].s.n)));
+  const top=item(found[0],0,why,intent.sort==='worst'?a.low:a.best);out.append(top);
+  if(found.length>1)out.append(el('p','ask-note',u.more),rest(mode,found.slice(1)));
+  if(['book','directions','call','favorite'].includes(intent.action))top.run(intent.action)}
+ const u=ux(),next=el('div','ask-sugg');u.r.forEach((v,k)=>{const b=el('button','ask-pill',v);b.type='button';b.onclick=()=>ask('',out,{...intent,action:null,offers:false,sort:'best',...REFINE[k]});next.append(b)});
+ out.append(el('p','ask-note',u.next),next);
  if(offline)out.append(el('p','ask-note',`${x[6]} [${offline}]`))}
 
 // 15 doors: searches run directly on platform data; the last five open the app's own screens.
@@ -95,7 +120,12 @@ function open(){const x=tx(),host=document.getElementById('app'),box=el('div','a
  const close=el('button','ask-x','×');close.type='button';close.onclick=()=>box.remove();
  f.append(inp,el('button','ask-go','→'));f.onsubmit=e=>{e.preventDefault();if(inp.value.trim())ask(inp.value.trim(),out)};
  const grid=doors(out);grid.addEventListener('click',e=>{if(e.target.closest('[data-tab]'))setTimeout(()=>box.remove(),0)});
- box.append(close,el('h2','',x[1]),f,grid,out);host.append(box);inp.focus();
+ const u=ux(),h=new Date().getHours(),sugg=el('div','ask-sugg'),base=u.s[h<11?'am':h<16?'noon':'pm'];
+ const fill=()=>{const q=inp.value.trim().toLowerCase(),all=[...new Set([...recent,...base,...Object.values(u.s).flat()])];
+  sugg.replaceChildren(...(q?all.filter(v=>v.toLowerCase().includes(q)):[...new Set([...recent,...base])]).slice(0,4).map(v=>{const b=el('button','ask-pill',(recent.includes(v)?'↺ ':'✦ ')+v);b.type='button';b.onclick=()=>{inp.value=v;ask(v,out)};return b}))};
+ inp.addEventListener('input',fill);fill();
+ const all=el('button','ask-all',u.all);all.type='button';all.onclick=()=>box.classList.toggle('answered');
+ box.append(close,el('h2','',x[1]),f,sugg,all,grid,out);host.append(box);inp.focus();
  // A tap on a card is handled by the app (same service page, same confirmation steps); we only get out of the way.
  out.addEventListener('click',e=>{if(e.target.closest('[data-open],[data-agok]'))setTimeout(()=>box.remove(),0)})}
 
