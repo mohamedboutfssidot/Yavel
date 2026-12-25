@@ -1,6 +1,7 @@
 // "Ask Yavel": understands a request, then answers with the platform's own cards and actions.
 import {st} from '../core/market.js';
 import {act} from '../core/state.js';
+import {lg} from '../data/catalog.js';
 import {ensureP,hasOffer,offerPct} from '../data/catalog.js';
 import {money} from './sponsor.js';
 import {card} from './cards.js';
@@ -46,15 +47,16 @@ function chips(i){const x=tx();return [i.offers&&ax().offers,WORDS[i.category]&&
 // Actions go through the app's agent protocol: permission first, then a proposal the person confirms.
 function act_(f,action,slot){const a=ax();slot.replaceChildren();
  if(!AG.on){const b=el('button','ask-btn main',a.allow);b.type='button';b.onclick=()=>{agentSet('on',true);act_(f,action,slot)};slot.append(b);return}
- if(action==='order'&&!f.hit.length){const m=el('button','ask-btn main',a.choose);m.type='button';m.dataset.open=f.s.id;slot.append(m);return}
- const idx=(f.s.items||[]).indexOf(f.item);
+ // Only send an item the person actually asked for or tapped.
+ const idx=f.hit.length?(f.s.items||[]).indexOf(f.item):-1;
  let r=agentCall('propose_action',{id:f.s.id,action,products:idx>=0?[idx]:[]},'Ask Yavel');
  const old=r.error==='duplicate'&&AG.props.find(p=>p.sid===f.s.id&&p.action===action&&p.status==='pending');if(old)r={proposal_id:old.id};
+ if(r.error==='products_required'){const m=el('button','ask-btn main',a.choose);m.type='button';m.dataset.open=f.s.id;slot.append(m);return}
  if(r.error){slot.append(el('p','ask-note',a.fail+r.error.replace(/_/g,' ')));return}
  if(action==='favorite'){agApprove(r.proposal_id,'user');slot.append(el('p','ask-done',a.saved));return}
  const box=el('div','ask-confirm'),ok=el('button','ask-btn main',a.confirm),no=el('button','ask-btn',a.cancel);
  ok.type=no.type='button';ok.dataset.agok=no.dataset.agno=r.proposal_id;no.addEventListener('click',()=>setTimeout(()=>box.remove(),0));
- box.append(el('b','',`${a.ready}: ${a[action]} · ${f.s.n}${f.item&&(action==='book'||action==='order')?` · ${f.item[0]} ${money(f.item[1])}`:''}`),ok,no);slot.append(box)}
+ box.append(el('b','',`${a.ready}: ${a[action]} · ${f.s.n}${idx>=0&&(action==='book'||action==='order')?` · ${f.item[0]} ${money(f.item[1])}`:''}`),ok,no);slot.append(box)}
 
 function item(f,n,why,badge){const a=ax(),w=el('div','ask-item'+(why?' best':''));w.style.setProperty('--n',n);
  if(why)w.append(el('span','ask-badge',badge));
@@ -90,47 +92,109 @@ function rest(mode,list){const max=Math.max(...list.map(f=>mode==='near'?f.s.d:f
    if(mode==='price'||mode==='near'){const bar=el('i','');bar.style.width=`${Math.max(6,100*(mode==='near'?f.s.d:f.item?f.item[1]:0)/max)}%`;b.append(bar)}}
   box.append(b)});return box}
 
-async function ask(msg,out,preset){if(msg&&!preset){const k=recent.indexOf(msg);if(k>=0)recent.splice(k,1);recent.unshift(msg);recent.length=Math.min(recent.length,3)}
- out.parentNode.classList.add('answered');const x=tx(),a=ax();const steps=el('ol','ask-steps');a.steps.forEach(v=>steps.append(el('li','',v)));out.replaceChildren(steps);
- const li=steps.children;li[0].className='now';
- let intent,offline='';
- try{if(preset)intent=preset;else{const r=await fetch('/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:msg})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.intent)throw new Error(`${r.status} ${d.error?.code||d.error||''}`);intent=d.intent}}catch(e){intent=localIntent(msg);offline=String(e.message).slice(0,60)}
- for(let k=1;k<3;k++){await wait(350);li[k-1].className='ok';li[k].className='now'}
- const found=findServices(intent);await wait(350);li[2].className='ok';
- const tags=el('div','ask-chips');chips(intent).forEach(c=>tags.append(el('span','tag',String(c))));
- out.append(tags,el('p','ask-note',found.length?`${found.length} ${x[4]}`:x[5]));
- if(found.length){const mode=modeOf(intent),u=ux(),why={offers:a.deal,worst:a.low,rating:a.top,near:a.near,price:found[0].item?a.cheap:null}[intent.sort]||a.rank;
-  out.append(el('h3','ask-head',u.h[mode==='price'&&!found[0].item?'list':mode](found[0].s.n)));
-  const top=item(found[0],0,why,intent.sort==='worst'?a.low:a.best);out.append(top);
-  if(found.length>1)out.append(el('p','ask-note',u.more),rest(mode,found.slice(1)));
-  if(['book','order','directions','call','whatsapp','favorite'].includes(intent.action))top.run(intent.action)}
- const u=ux(),next=el('div','ask-sugg');u.r.forEach((v,k)=>{const b=el('button','ask-pill',v);b.type='button';b.onclick=()=>ask('',out,{...intent,action:null,offers:false,sort:'best',...REFINE[k]});next.append(b)});
- out.append(el('p','ask-note',u.next),next);
- if(offline)out.append(el('p','ask-note',`${x[6]} [${offline}]`))}
+// Conversation memory: what was searched, the results, and the service being talked about.
+const ctx={intent:null,list:[],focus:null};
+let box,thread,bar,inp;
+const tr=v=>v.split('|')[{en:0,fr:1,ar:2}[st.lang]||0];
+const TOPIC={menu:/price|menu|how much|cost|prix|combien|carte|ثمن|شحال|السعر/,hours:/hours?\b|open until|horaire|ouvert jusqu|وقت|امتى/,where:/where|distance|address|adresse|\boù\b|فين|العنوان/,reviews:/review|rating|stars|avis|تقييم|النجوم/};
+const btn=(cls,text,fn,ico)=>{const b=el('button',cls,text);b.type='button';if(ico)b.prepend(icon(ico,16));if(fn)b.onclick=fn;return b};
+const down=()=>thread.scrollTo({top:thread.scrollHeight,behavior:'smooth'});
+const turn=(text)=>{thread.querySelector('.ask-home')?.remove();if(text)thread.append(el('p','ask-me',text));const a=el('div','ask-turn');thread.append(a);return a};
 
-// 15 doors: searches run directly on platform data; the last five open the app's own screens.
-const DOORS=[['offers','pricetag-outline',{offers:true,sort:'offers'}],['now','time-outline',{openNow:true}],['near','location-outline',{sort:'near'}],['rated','trending-up-outline',{sort:'rating'}],['cheap','trending-down-outline',{sort:'price'}],['food','restaurant-outline',{category:'food'}],['transport','car-outline',{category:'transport'}],['hotel','bed-outline',{category:'hotel'}],['health','medkit-outline',{category:'health'}],['beauty','flower-outline',{category:'beauty'}],
- ['fav','heart-outline',null,'fav'],['notif','notifications-outline',null,'notif'],['cats','grid-outline',null,'cats'],['add','create-outline',null,'add'],['set','settings-outline',null,'settings']];
-const DL={en:['Offers','Open now','Near me','Top rated','Cheapest','Food','Transport','Hotels','Health','Beauty','Favorites','Alerts','Categories','Add service','Settings'],
-fr:['Offres','Ouverts','Près de moi','Mieux notés','Moins chers','Restos','Transport','Hôtels','Santé','Beauté','Favoris','Alertes','Catégories','Ajouter','Réglages'],
-ar:['العروض','مفتوح الآن','بالقرب مني','الأعلى تقييماً','الأرخص','الأكل','النقل','الفنادق','الصحة','الجمال','المفضلة','التنبيهات','الأقسام','أضف خدمة','الإعدادات']};
-function doors(out){const g=el('div','ask-doors'),names=DL[st.lang]||DL.en;
- DOORS.forEach(([id,name,intent,tab],n)=>{const b=el('button','ask-door');b.type='button';b.style.setProperty('--n',n);b.append(icon(name,22),el('small','',names[n]));
-  if(tab)b.dataset.tab=tab;else b.onclick=()=>ask('',out,intent);g.append(b)});return g}
+// Does the message continue the current conversation? Returns what to show, or null for a new search.
+export function followUp(msg,c){const s=msg.toLowerCase(),i=localIntent(msg);
+ const nth=/\b(second|2nd|deuxième)\b|الثاني|التاني/.test(s)?1:/\b(third|3rd|troisième)\b|الثالث|التالت/.test(s)?2:null;
+ const named=c.list.find(f=>s.includes(f.s.n.toLowerCase()))||(nth!=null&&c.list[nth])||null,focus=named||c.focus;
+ const topic=Object.keys(TOPIC).find(k=>TOPIC[k].test(s)),same=focus&&(!i.category||i.category===focus.s.c);
+ if(focus&&topic&&same)return{focus,topic};
+ if(focus&&i.action&&same)return{focus,action:i.action};
+ if(named)return{focus,topic:'menu'};
+ const refine=i.offers||i.openNow||i.sort!=='best'||i.maxPrice||i.maxKm||i.minStars;
+ if(c.intent&&!i.category&&refine){const m={...c.intent,action:null};['openNow','offers','maxPrice','maxKm','minStars'].forEach(k=>{if(i[k])m[k]=i[k]});if(i.sort!=='best')m.sort=i.sort;return{intent:m}}
+ return null}
 
-function open(){const x=tx(),host=document.getElementById('app'),box=el('div','ask-sheet'),f=el('form','ask-form'),inp=el('input',''),out=el('div','ask-out');
- box.dir=st.lang==='ar'?'rtl':'ltr';inp.placeholder=x[2];inp.maxLength=300;inp.setAttribute('aria-label',x[1]);
- const close=el('button','ask-x','×');close.type='button';close.onclick=()=>box.remove();
- f.append(inp,el('button','ask-go','→'));f.onsubmit=e=>{e.preventDefault();if(inp.value.trim())ask(inp.value.trim(),out)};
- const grid=doors(out);grid.addEventListener('click',e=>{if(e.target.closest('[data-tab]'))setTimeout(()=>box.remove(),0)});
- const u=ux(),h=new Date().getHours(),sugg=el('div','ask-sugg'),base=u.s[h<11?'am':h<16?'noon':'pm'];
- const fill=()=>{const q=inp.value.trim().toLowerCase(),all=[...new Set([...recent,...base,...Object.values(u.s).flat()])];
-  sugg.replaceChildren(...(q?all.filter(v=>v.toLowerCase().includes(q)):[...new Set([...recent,...base])]).slice(0,4).map(v=>{const b=el('button','ask-pill',v);b.prepend(icon(recent.includes(v)?'time-outline':'search-outline',14));b.type='button';b.onclick=()=>{inp.value=v;ask(v,out)};return b}))};
- inp.addEventListener('input',fill);fill();
- const all=el('button','ask-all',u.all);all.type='button';all.onclick=()=>box.classList.toggle('answered');
- box.append(close,el('h2','',x[1]),f,sugg,all,grid,out);host.append(box);inp.focus();
- // A tap on a card is handled by the app (same service page, same confirmation steps); we only get out of the way.
- out.addEventListener('click',e=>{if(e.target.closest('[data-open],[data-agok]'))setTimeout(()=>box.remove(),0)})}
+function send(msg){msg=msg.trim();if(!msg)return;inp.value='';const f=followUp(msg,ctx);
+ if(!f)return search(msg);
+ if(f.intent)return search(msg,f.intent);
+ ctx.focus=f.focus;about(msg,f.focus,f.topic,f.action)}
+
+// Answer about the service in focus, without searching again.
+function about(label,f,topic,action){const a=turn(label),s=f.s;ensureP(s);
+ const head=el('div','ask-focus');head.append(el('span','ask-mark'),el('b','',s.n),el('small','',`★ ${s.r} · ${s.d} km`));head.firstChild.innerHTML=lg(22);a.append(head);
+ const b=el('div','ask-block');a.append(b);
+ if(action){const c=item(f,0,'');b.append(c);c.run(action)}
+ else if(topic==='menu'){(s.items||[]).slice(0,8).forEach((it,n)=>{const r=el('div','ask-line');r.style.setProperty('--n',n);const slot=el('div','ask-slot'),kind=acList(s).includes('order')?'order':acList(s).includes('book')?'book':null;
+   r.append(el('span','name',it[0]),el('b','',money(it[1])));if(kind)r.append(btn('ask-pill',ax()[kind],()=>{ctx.focus={...f,item:it,hit:[it]};act_(ctx.focus,kind,slot)}));b.append(r,slot)})}
+ else if(topic==='hours'){b.append(el('p','ask-big',s.o?ax().open:ax().closed),btn('ask-pill',tr('Full page|Fiche complète|الصفحة الكاملة'),null,'time-outline'));b.lastChild.dataset.open=s.id}
+ else if(topic==='where'){b.append(el('p','ask-big',`${s.d} km`));const slot=el('div','');b.append(btn('ask-btn main',ax().directions,()=>act_(f,'directions',slot),'location-outline'),slot)}
+ else b.append(el('p','ask-big',`★ ${s.r}`),el('p','ask-note',tr('Average user rating|Note moyenne des utilisateurs|متوسط تقييم المستخدمين')));
+ context();down()}
+
+function loading(a){const l=el('div','ask-load'),o=el('div','ask-orbit');o.innerHTML=lg(34);l.append(o,el('p','ask-note',ax().steps[1]));for(let k=0;k<3;k++)l.append(el('div','ask-skel'));a.append(l);return l}
+
+async function search(msg,preset){const a=turn(msg),x=tx(),l=loading(a);down();
+ let intent=preset,offline='';
+ if(!intent)try{const r=await fetch('/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:msg})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.intent)throw new Error(`${r.status} ${d.error?.code||d.error||''}`);intent=d.intent}catch(e){intent=localIntent(msg);offline=String(e.message).slice(0,60)}
+ await wait(700);l.remove();
+ const found=findServices(intent),tags=el('div','ask-chips');chips(intent).forEach(c=>tags.append(el('span','tag',String(c))));a.append(tags);
+ ctx.intent=intent;ctx.list=found;ctx.focus=found[0]||null;
+ if(!found.length)a.append(el('p','ask-note',x[5]));
+ else{const mode=modeOf(intent),why={offers:ax().deal,worst:ax().low,rating:ax().top,near:ax().near,price:found[0].item?ax().cheap:null}[intent.sort]||ax().rank;
+  a.append(el('h3','ask-head',ux().h[mode==='price'&&!found[0].item?'list':mode](found[0].s.n)));
+  const top=item(found[0],0,why,intent.sort==='worst'?ax().low:ax().best);a.append(top);
+  if(found.length>1){const more=rest(mode,found.slice(1));[...more.children].forEach((r,n)=>{delete r.dataset.open;r.onclick=()=>{ctx.focus=found[n+1];about(found[n+1].s.n,ctx.focus,'menu')}});a.append(el('p','ask-note',ux().more),more)}
+  if(intent.action)top.run(intent.action)}
+ if(offline)a.append(el('p','ask-note',`${x[6]} [${offline}]`));
+ context();a.scrollIntoView({behavior:'smooth'})}
+
+// Doors that open other doors. [label, icon, children | search | screen]
+const Q=(category,keyword,extra)=>({category,keyword,sort:'best',...extra});
+const DOORS=[
+ ['Eat|Manger|الأكل','restaurant-outline',[['Restaurants|Restaurants|مطاعم','restaurant-outline',Q('food')],['Pizza|Pizza|بيتزا','restaurant-outline',Q('food','pizza')],['Burger|Burger|برغر','restaurant-outline',Q('food','burger')],['Salad|Salade|سلطة','flower-outline',Q('food','salad')],['Food deals|Offres repas|عروض الأكل','pricetag-outline',Q('food','',{offers:true,sort:'offers'})]]],
+ ['Move|Bouger|التنقل','car-outline',[['Taxi|Taxi|طاكسي','car-outline',Q('transport')],['Travel|Voyage|سفر','airplane-outline',Q('travel')],['Near me|Près de moi|قريب','location-outline',Q(null,'',{sort:'near'})]]],
+ ['Stay|Dormir|المبيت','bed-outline',[['Hotels|Hôtels|فنادق','bed-outline',Q('hotel')],['Top rated|Mieux notés|الأحسن','trending-up-outline',Q('hotel','',{sort:'rating'})],['Cheapest|Moins chers|الأرخص','trending-down-outline',Q('hotel','',{sort:'price'})]]],
+ ['Care|Bien-être|العناية','flower-outline',[['Health|Santé|الصحة','medkit-outline',Q('health')],['Haircut|Coiffure|حلاقة','flower-outline',Q('beauty','haircut')],['Manicure|Manucure|أظافر','flower-outline',Q('beauty','manicure')]]],
+ ['Shop|Achats|التسوق','bag-handle-outline',[['Shopping|Boutiques|متاجر','bag-handle-outline',Q('shopping')],['Home|Maison|المنزل','home-outline',Q('home')],['Leisure|Loisirs|ترفيه','film-outline',Q('fun')]]],
+ ['Deals|Offres|العروض','pricetag-outline',Q(null,'',{offers:true,sort:'offers'})],
+ ['Open now|Ouverts|مفتوح','time-outline',Q(null,'',{openNow:true})],
+ ['My space|Mon espace|فضائي','grid-outline',[['Favorites|Favoris|المفضلة','heart-outline','fav'],['Alerts|Alertes|التنبيهات','notifications-outline','notif'],['Categories|Catégories|الأقسام','grid-outline','cats'],['Add service|Ajouter|أضف','create-outline','add'],['Settings|Réglages|الإعدادات','settings-outline','settings']]]];
+
+function doors(list,back){const g=el('div','ask-doors');
+ if(back)g.append(btn('ask-door back',tr('Back|Retour|رجوع'),()=>g.replaceWith(back()),'arrow-forward-outline'));
+ list.forEach(([name,ico,to],n)=>{const b=btn('ask-door','',null);b.style.setProperty('--n',n);b.append(icon(ico,24),el('small','',tr(name)));
+  if(typeof to==='string')b.dataset.tab=to;
+  else b.onclick=()=>Array.isArray(to)?g.replaceWith(doors(to,()=>doors(list,back))):search(tr(name),to);
+  if(Array.isArray(to))b.classList.add('more');g.append(b)});return g}
+
+const block=(title,node)=>{const b=el('section','ask-section');b.append(el('h4','',title),node);return b};
+function home(){const h=el('div','ask-home'),all=act(),hero=el('div','ask-hero'),mark=el('div','ask-orbit');mark.innerHTML=lg(46);
+ hero.append(mark,el('h2','',tx()[1]),el('p','',tr('Ask, compare, then act. I remember what we are talking about.|Demandez, comparez, agissez. Je garde le fil.|اسأل، قارن، ثم نفّذ. أتذكر حديثنا.')));
+ const stats=el('div','ask-stats');[[all.length,'services|services|خدمة'],[all.filter(s=>s.o).length,'open now|ouverts|مفتوح'],[all.filter(hasOffer).length,'offers|offres|عرض']].forEach(([v,n])=>{const d=el('div','');d.append(el('b','',String(v)),el('small','',tr(n)));stats.append(d)});
+ const mq=el('div','ask-marquee'),track=el('div',''),words=Object.values(ux().s).flat();[...words,...words].forEach(w=>track.append(btn('ask-pill',w,()=>send(w),'search-outline')));mq.append(track);
+ const strip=(list,label)=>{const r=el('div','ask-strip');list.forEach(s=>{const f={s,hit:[],item:null};const b=btn('ask-mini','',()=>{ctx.focus=f;ctx.list=[f];about(s.n,f,'menu')});b.append(el('b','',label(s)),el('span','',s.n),el('small','',`${s.d} km`));r.append(b)});return r};
+ h.append(hero,stats,mq,block(tr('Explore|Explorer|استكشف'),doors(DOORS)),
+  block(tr('Deals today|Offres du jour|عروض اليوم'),strip(all.filter(hasOffer).sort((p,q)=>offerPct(q)-offerPct(p)).slice(0,8),s=>`-${offerPct(s)}%`)),
+  block(tr('Top rated|Les mieux notés|الأعلى تقييماً'),strip([...all].sort((p,q)=>q.r-p.r).slice(0,8),s=>`★ ${s.r}`)));return h}
+
+// Next doors, chosen from where the conversation is.
+function context(){const f=ctx.focus;bar.replaceChildren(btn('ask-pill',tr('Explore|Explorer|استكشف'),()=>{const a=turn();a.append(doors(DOORS));down()},'grid-outline'));
+ if(!f)return;const can=acList(f.s),say=(name,fn,ico)=>bar.append(btn('ask-pill',tr(name),()=>fn(tr(name)),ico));
+ say('Menu & prices|Menu et prix|الأثمنة',n=>about(n,f,'menu'),'pricetag-outline');
+ if(can.includes('book'))say('Book|Réserver|حجز',n=>about(n,f,null,'book'),'time-outline');
+ say('Where|Où|فين',n=>about(n,f,'where'),'location-outline');say('Hours|Horaires|الوقت',n=>about(n,f,'hours'),'time-outline');say('Reviews|Avis|التقييمات',n=>about(n,f,'reviews'),'trending-up-outline');
+ if(ctx.intent){say('Cheaper|Moins cher|أرخص',n=>search(n,{...ctx.intent,action:null,offers:false,sort:'price'}),'trending-down-outline');say('Closer|Plus proche|أقرب',n=>search(n,{...ctx.intent,action:null,offers:false,sort:'near'}),'location-outline')}}
+
+function build(){box=el('div','ask-sheet');box.dir=st.lang==='ar'?'rtl':'ltr';
+ const top=el('header','ask-top'),mark=el('span','ask-mark'),title=el('div','ask-title');mark.innerHTML=lg(28);title.append(el('b','',tx()[0]),el('small','',tr('Online on this platform|Connecté à la plateforme|متصل بالمنصة')));
+ top.append(mark,title,btn('ask-pill',tr('New|Nouveau|جديد'),()=>{ctx.intent=ctx.focus=null;ctx.list=[];thread.replaceChildren(home());bar.replaceChildren()},'create-outline'),btn('ask-x','×',()=>box.remove()));
+ thread=el('div','ask-thread');thread.append(home());bar=el('div','ask-context');
+ const f=el('form','ask-form');inp=el('input','');inp.maxLength=300;inp.placeholder=tx()[2];inp.setAttribute('aria-label',tx()[1]);const go=el('button','ask-go','↑');go.setAttribute('aria-label',tx()[0]);
+ f.append(inp,go);f.onsubmit=e=>{e.preventDefault();send(inp.value)};
+ const foot=el('footer','ask-foot');foot.append(bar,f);box.append(top,thread,foot);
+ // Opening a service, a screen or a confirmed action leaves the chat; the conversation is kept for next time.
+ box.addEventListener('click',e=>{if(e.target.closest('[data-open],[data-agok],[data-tab]'))setTimeout(()=>box.remove(),0)})}
+
+function open(){if(!box||box.dir!==(st.lang==='ar'?'rtl':'ltr'))build();document.getElementById('app').append(box)}
 
 export function mountAsk(){const host=document.getElementById('app'),nav=document.getElementById('nav');if(!host||!nav)return;
  const b=el('button','ask-fab');b.type='button';b.onclick=open;host.append(b);
