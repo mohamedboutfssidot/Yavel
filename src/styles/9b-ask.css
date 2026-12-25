@@ -1,0 +1,12 @@
+.ask-fab{position:absolute;inset-inline-end:16px;bottom:86px;z-index:30;border:0;border-radius:999px;padding:12px 18px;font:600 14px/1 inherit;background:#2f4a41;color:#fff;box-shadow:0 8px 24px #0004;cursor:pointer}
+.ask-fab[hidden]{display:none}
+.ask-sheet{position:absolute;inset:0;z-index:40;overflow:auto;padding:20px 16px 40px;background:#f3eee5;color:#1d2e28}
+.ask-sheet>*{max-width:720px;margin-inline:auto}
+.ask-x{display:block;border:0;background:none;font-size:28px;cursor:pointer;color:inherit}
+.ask-form{display:flex;gap:8px;margin-block:12px}
+.ask-form input{flex:1;min-width:0;padding:14px;border-radius:14px;border:1px solid #b08b58;font:inherit;background:#fff;color:#111}
+.ask-go{border:0;border-radius:14px;padding:0 20px;background:#2f4a41;color:#fff;font-size:20px;cursor:pointer}
+.ask-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ask-note{font-size:13px;opacity:.75;margin-block:10px}
+.ask-res .card{width:100%;color:#111}
+.ask-price{margin:4px 12px 14px;font-weight:600;font-size:13px}
