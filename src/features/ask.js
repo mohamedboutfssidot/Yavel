@@ -188,7 +188,7 @@ function build(){box=el('div','ask-sheet');box.dir=st.lang==='ar'?'rtl':'ltr';
  const top=el('header','ask-top'),mark=el('span','ask-mark'),title=el('div','ask-title');mark.innerHTML=lg(28);title.append(el('b','',tx()[0]),el('small','',tr('Online on this platform|Connecté à la plateforme|متصل بالمنصة')));
  top.append(mark,title,btn('ask-pill',tr('New|Nouveau|جديد'),()=>{ctx.intent=ctx.focus=null;ctx.list=[];thread.replaceChildren(home());bar.replaceChildren()},'create-outline'),btn('ask-x','×',()=>box.remove()));
  thread=el('div','ask-thread');thread.append(home());bar=el('div','ask-context');
- const f=el('form','ask-form');inp=el('input','');inp.maxLength=300;inp.placeholder=tx()[2];inp.setAttribute('aria-label',tx()[1]);const go=el('button','ask-go','↑');go.setAttribute('aria-label',tx()[0]);
+ const f=el('form','ask-form');inp=el('input','');inp.maxLength=300;inp.placeholder=tx()[2];inp.setAttribute('aria-label',tx()[1]);const go=el('button','ask-go');go.append(icon('arrow-forward-outline',20));go.setAttribute('aria-label',tx()[0]);
  f.append(inp,go);f.onsubmit=e=>{e.preventDefault();send(inp.value)};
  const foot=el('footer','ask-foot');foot.append(bar,f);box.append(top,thread,foot);
  // Opening a service, a screen or a confirmed action leaves the chat; the conversation is kept for next time.

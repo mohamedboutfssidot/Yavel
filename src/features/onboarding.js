@@ -1,8 +1,10 @@
 // features/onboarding.js — extracted from the single-file prototype. See docs/ARCHITECTURE.md
-import {CATI, CHEV, SRCH, ic2} from '../core/icons.js';
+import {AI, CATI, CHEV, SRCH, ic2} from '../core/icons.js';
 import {t, tt} from '../core/i18n.js';
 import {st, MK} from '../core/market.js';
 import {OB, lg} from '../data/catalog.js';
+import {D3} from '../core/d3.js';
+
 
 export function splash(){return `<div class="ctr" style="align-items:center;text-align:center">${lg(110,1)}<h1 class="fadeup" style="font-size:42px">yavel</h1><p class="m fadeup">${t('splash')}</p></div>`}
 
@@ -10,10 +12,14 @@ export function langScreen(){const O=[['en','English'],['fr','Français'],['ar',
 
 // Illustrations of the three intro pages: built from the design tokens, so they follow light / dark and RTL.
 const sk=w=>`<span class="sk" style="width:${w}%"></span>`;
+const demo=rows=>`<div class="ob-art ob-demo" aria-hidden="true">${rows.map(([k,a,b,c],i)=>`<div class="it od-${k}" style="--i:${i*2}">${k==='me'||k==='ok'?a:k==='dots'?'<i></i><i></i><i></i>':k==='acts'?['book','dir','call'].map(n=>`<span>${AI[n]}</span>`).join(''):`<span class="th">${ic2(CATI[a],24)}</span><div><b>${b}</b><small>${c}</small></div>`}</div>`).join('')}</div>`;
 const OB_ART=[
   () => `<div class="ob-art" aria-hidden="true"><div class="ob-search it" style="--i:0">${SRCH}${sk(58)}<i class="caret"></i></div><div class="ob-grid">${['food','hotel','health','transport','shopping','beauty'].map((c,i)=>`<span class="ob-tile it" style="--i:${i+1}"><span class="ob-fl" style="--i:${i}">${ic2(CATI[c],26)}</span></span>`).join('')}</div></div>`,
   () => `<div class="ob-art" aria-hidden="true">${[['4.9','0.4',92,70],['4.7','0.9',78,52],['4.5','1.6',64,60]].map((r,i)=>`<div class="ob-rank it${i?'':' top'}" style="--i:${i}"><b class="rk">${i+1}</b><div class="ob-ln">${sk(r[3])}<span class="bar"><i style="--w:${r[2]}%"></i></span></div><div class="mt"><span class="rt">${r[0]} \u2605</span><span class="ds">${r[1]} ${t('km')}</span></div></div>`).join('')}</div>`,
-  () => `<div class="ob-art" aria-hidden="true"><div class="ob-svc it" style="--i:0"><span class="th">${ic2(CATI.shopping,26)}</span><div class="ob-ln">${sk(64)}${sk(40)}</div><span class="ob-ok">${ic2('check-circle',22)}</span></div><div class="ob-cta it" style="--i:1"><span class="pill"><i class="ring"></i>${sk(34)}</span></div></div>`
+  () => `<div class="ob-art" aria-hidden="true"><div class="ob-svc it" style="--i:0"><span class="th">${ic2(CATI.shopping,26)}</span><div class="ob-ln">${sk(64)}${sk(40)}</div><span class="ob-ok">${ic2('check-circle',22)}</span></div><div class="ob-cta it" style="--i:1"><span class="pill"><i class="ring"></i>${sk(34)}</span></div></div>`,
+  () => demo([['me',tt(D3('Haircut under 200','Coupe à moins de 200','حلاقة أقل من 200'))],['dots'],['card','beauty','Salon Lalla','★ 4.8 · 158 MAD']]),
+  () => demo([['me',tt(D3('A restaurant','Un restaurant','مطعم'))],['card','food','Bistro Safran','★ 4.7'],['me',tt(D3('Prices?','Les prix ?','الأثمنة؟'))],['me',tt(D3('Book','Réserver','احجز'))]]),
+  () => demo([['card','food','Bistro Safran',tt(D3('Table for 2 · 20:00','Table pour 2 · 20:00','طاولة لشخصين · 20:00'))],['acts'],['ok',tt(D3('Confirm','Confirmer','تأكيد'))]])
 ];
 
 export function onb(){const o=OB[st.ob],last=st.ob===OB.length-1;return `<div class="ob"><div class="ob-top"><span class="m">${tt(o[0])} \u00b7 ${st.ob+1}/${OB.length}</span><button class="m" data-go="login">${t('skip')}</button></div><div class="ob-slide">${OB_ART[st.ob]()}<div class="ob-copy"><h1 class="ob-title">${tt(o[1])}</h1><p class="ob-text">${tt(o[2])}</p></div></div><div class="ob-foot"><div class="ob-dots" role="tablist" aria-label="${tt(o[0])}">${OB.map((_,i)=>`<button class="ob-dot${i===st.ob?' on':''}" role="tab" aria-selected="${i===st.ob}" aria-label="${i+1}/${OB.length}" data-obgo="${i}"><i></i></button>`).join('')}</div><button class="btn ob-next" data-next>${last?t('start'):t('next')}${CHEV}</button></div></div>`}

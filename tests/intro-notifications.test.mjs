@@ -9,20 +9,20 @@ const touch = (w, type, x, y) => {
   w.document.dispatchEvent(e);
 };
 
-test('intro: three illustrated pages, each with dots, a footer button and its own artwork', async () => {
+test('intro: six illustrated pages, each with dots, a footer button and its own artwork', async () => {
   const app = await boot({ market: 'ma', target: 'mobile' });
   const { ev, D } = app;
   const seen = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 6; i++) {
     ev(`st.scr='onb';st.ob=${i};render()`);
-    assert.equal(D.querySelectorAll('.ob-dot').length, 3);
+    assert.equal(D.querySelectorAll('.ob-dot').length, 6);
     assert.equal(D.querySelectorAll('.ob-dot.on').length, 1);
     assert.equal(D.querySelector('.ob-dot.on').dataset.obgo, String(i));
     assert.ok(D.querySelector('.ob-foot [data-next]'), 'the next button lives in the footer, always visible');
     assert.ok(D.querySelector('.ob-title').textContent.length > 3);
-    seen.push(['.ob-tile', '.ob-rank', '.ob-svc'].map((s) => D.querySelectorAll(s).length).join('/'));
+    seen.push(['.ob-tile', '.ob-rank', '.ob-svc', '.ob-demo'].map((s) => D.querySelectorAll(s).length).join('/'));
   }
-  assert.deepEqual(seen, ['6/0/0', '0/3/0', '0/0/1'], 'one distinct illustration per page');
+  assert.deepEqual(seen, ['6/0/0/0', '0/3/0/0', '0/0/1/0', '0/0/0/1', '0/0/0/1', '0/0/0/1'], 'one distinct illustration per page');
   assert.deepEqual(app.errors, []);
 });
 
@@ -42,7 +42,7 @@ test('intro: next, dots, swipe and arrow keys move between pages (and Start leav
   assert.equal(ev('st.ob'), 0);
   w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
   assert.equal(ev('st.ob'), 1);
-  click('[data-obgo="2"]');
+  click('[data-obgo="5"]');
   assert.equal(D.querySelector('.ob-next').textContent.trim(), ev("t('start')"));
   click('[data-next]');
   assert.equal(ev('st.scr'), 'login');

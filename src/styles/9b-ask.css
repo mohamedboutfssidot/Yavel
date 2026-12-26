@@ -107,3 +107,29 @@
 @keyframes askShine{to{background-position:-250% 0}}
 @keyframes askPulse{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.ask-sheet *,.ask-sheet *::before,.ask-sheet *::after{animation:none!important}.ask-marquee{overflow-x:auto}}
+/* location card */
+.fl-map{box-shadow:var(--sh);animation:askUp .4s ease-out}
+.fl-map-b .yp-a{display:flex;align-self:stretch;justify-content:center;align-items:center;gap:8px;margin-top:6px;padding:13px;border:0;border-radius:999px;background:var(--pri);color:var(--onpri);font-weight:700;text-decoration:none;transition:transform .15s}
+.fl-map-b .yp-a:active{transform:scale(.97)}
+.fl-map-b .yp-a svg{width:18px;height:18px;flex:none}
+/* input bar */
+.ask-foot .ask-form{align-items:center;gap:6px;padding:5px;background:var(--s1);border:1px solid var(--ln);animation:none;transition:border-color .2s,box-shadow .2s}
+.ask-foot .ask-form:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+.ask-foot .ask-form input{background:transparent;outline:0;padding:10px 14px}
+.ask-foot .ask-go{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;margin:0}
+.ask-go .ask-ic{transform:rotate(-90deg)}
+/* intro demos */
+.ob-demo{gap:10px}
+.ob-demo>.it{animation-delay:calc(var(--i)*.22s);animation-fill-mode:both}
+.od-me,.od-ok{align-self:flex-end;background:var(--pri);color:var(--onpri);border-radius:18px;padding:10px 16px;font-weight:600}
+.od-ok{align-self:stretch;text-align:center;animation:askPulse 1.8s 1.6s infinite}
+.od-card{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--ln);border-radius:16px;background:var(--s1)}
+.od-card div{display:grid;text-align:start}
+.od-card small{color:var(--t3)}
+.od-acts{display:flex;justify-content:space-around}
+.od-acts span{padding:12px 18px;border-radius:14px;background:var(--s1)}
+.od-dots{display:flex;gap:5px}
+.od-dots i{width:8px;height:8px;border-radius:50%;background:var(--ac);animation:askPulse 1s infinite}
+.od-dots i:nth-child(2){animation-delay:.2s}
+.od-dots i:nth-child(3){animation-delay:.4s}
+@media (prefers-reduced-motion:reduce){.fl-map,.od-ok,.od-dots i,.ob-demo>.it{animation:none}}
